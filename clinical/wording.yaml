@@ -1,0 +1,23 @@
+review: { version: 1, status: draft, reviewer: null, approved_on: null, fingerprint: null }
+
+# Questions people can copy and send. Joe never answers these himself.
+questions:
+  unsure:
+    who: your pharmacist
+    text: I can't remember whether I took my medication today. What should I do?
+    note: Don't take another one to be safe until you've checked with them.
+  ran_out:
+    who: your pharmacist
+    text: I've run out of my medication and missed at least one day. How soon can I get more, and what should I do about the days I missed?
+  unwell:
+    who: your GI team
+    text: I missed a day because the medication made me feel unwell. Is that a known side effect, and are there other options?
+  stopping:
+    who: your GI team
+    text: I'm thinking about stopping my medication. Can we talk before I do anything?
+
+stopping:
+  words: [stop taking, stopping my med, stop my med, quit taking, come off it, coming off it, off my meds]
+  reply: That's a fair thing to feel, and a big one to decide alone. Please talk to your GI team before you change anything.
+
+not_reviewed: Joe's health rules haven't been checked by a clinician yet. He's a record keeper, not a doctor.

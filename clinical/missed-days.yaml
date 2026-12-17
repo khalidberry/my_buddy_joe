@@ -1,0 +1,45 @@
+review: { version: 1, status: draft, reviewer: null, approved_on: null, fingerprint: null }
+
+# Why a day got missed, and the help it leads to.
+#   cue     a new moment to attach the medication to, tried one at a time
+#   record  shows the person their own record and why it matters
+#   ask     a question to copy for a professional, from wording.yaml
+#   words   the person explains it their own way
+# A cue someone has turned down is never offered again.
+reasons:
+  forgot:
+    label: Forgot, or fell asleep
+    reply: Happens to everyone with a pillow. The plan was too easy to walk past, so let's put it in the way.
+    help: cue
+    cues:
+      - { id: habit, text: "Right after you {habit}. Keep it next to whatever you use, so you can't miss it." }
+      - { id: pillow, text: "Put it on your pillow in the morning. You can't go to bed without moving it." }
+      - { id: charger, text: "Keep it where your phone charges. Phone goes on, medication gets done." }
+      - { id: alarm, text: "Set a nightly alarm and name it something only you understand." }
+  no_privacy:
+    label: No privacy, or not at home
+    reply: Nobody wants to explain this one to a houseguest. Let's have a version of the plan that travels.
+    help: cue
+    cues:
+      - { id: pouch, text: "Pack a plain pouch with a few days' worth and what you need with it. It lives in your bag, not your bathroom." }
+      - { id: last_shower, text: "When there are people around, go last for the shower. Door locked, nobody waiting." }
+      - { id: own_room, text: "If the bathroom is shared, keep it in the room you sleep in and do it there at lights out." }
+  pointless:
+    label: Felt pointless
+    reply: I get it. It's hard to keep doing something when nothing seems to change.
+    help: record
+    body: Here's what a steady stretch buys you. Two weeks of it means your GI team can look at the medication instead of wondering about the routine. That's how you get a real answer.
+  ran_out:
+    label: Ran out
+    reply: That's a supply problem, not a you problem.
+    help: ask
+    ask: ran_out
+  unwell:
+    label: It made me feel unwell
+    reply: Then I'm not going to nudge you. That's something your GI team needs to hear.
+    help: ask
+    ask: unwell
+  other:
+    label: Something else
+    reply: Go on. I've heard worse.
+    help: words

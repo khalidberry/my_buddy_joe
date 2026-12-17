@@ -1,0 +1,19 @@
+review: { version: 1, status: draft, reviewer: null, approved_on: null, fingerprint: null }
+
+# Each row is 14 days, oldest first, ending on Sunday 20 December 2026.
+#   medication  T taken   M missed   ? not sure   . unknown
+#   gut         G good    O okay     R rough      . unknown
+cases:
+  - { name: A brand new person,                         medication: "..............", gut: "..............", finding: too_early, stage: too_early }
+  - { name: Three remembered days are not a hint,       medication: "...........TMT", gut: "...........GRO", finding: too_early, stage: too_early }
+  - { name: Four known days are still too early,        medication: "..........TTTT", gut: "..........GGGG", finding: too_early, stage: too_early }
+  - { name: Five known days allow a hint,               medication: ".........TTTTT", gut: ".........GGOGG", finding: steady_settling, stage: early_hint }
+  - { name: Not sure is never a miss,                   medication: ".........TTTT?", gut: ".........GGOGG", finding: too_early, stage: too_early }
+  - { name: Steady and still rough,                     medication: "TTTTTTTMTTTTTT", gut: "RRORRGRRRORRGR", finding: steady_rough, stage: pattern }
+  - { name: Steady and settling,                        medication: "TTTTTTTMTTTTTT", gut: "RROOGGOGGOGGGG", finding: steady_settling, stage: pattern }
+  - { name: Misses that fall on weekends,               medication: "TTTTTMMTTTTTMM", gut: "GOOGORRGOOGORR", finding: routine_first, stage: pattern, weekend: true }
+  - { name: Misses scattered through the week,          medication: "TMTTMTTTMTTTMT", gut: "GOOGORRGOOGORR", finding: routine_first, stage: pattern, weekend: false }
+  - { name: Exactly four in five is steady,             medication: "....TTTTMTTTTM", gut: "....GGGGOGGGGG", finding: steady_settling, stage: early_hint }
+  - { name: Just under four in five is not,             medication: ".....TTMTTTTMT", gut: ".....GGGGGGGGG", finding: routine_first, stage: early_hint }
+  - { name: Steady but we never asked about the gut,    medication: "TTTTTTTTTTTTTT", gut: "............GG", finding: too_early, stage: pattern }
+  - { name: An infusion is never judged,                kind: infusion, medication: "..............", gut: "RRORRGRRRORRGR", finding: not_daily, stage: too_early }

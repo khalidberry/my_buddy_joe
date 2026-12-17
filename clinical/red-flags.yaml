@@ -1,0 +1,25 @@
+review: { version: 1, status: draft, reviewer: null, approved_on: null, fingerprint: null }
+
+# Any one of these shows the care-team card straight away.
+flags:
+  blood:
+    label: Blood
+    confirm: You mentioned blood. Is that happening today?
+    words: [blood, bloody, bleeding, bled]
+  fever:
+    label: Fever
+    confirm: You mentioned a fever. Do you have one today?
+    words: [fever, feverish, temperature, chills]
+  severe_pain:
+    label: Severe pain
+    confirm: That sounds like a lot of pain. Is it severe today?
+    words: [severe pain, worst pain, unbearable, agony, excruciating, can't stand up, cannot stand up]
+
+# This many rough gut days in a row also shows the card.
+rough_days_in_a_row: 3
+
+card:
+  title: This one's for your care team.
+  body: Please call your GI team today and tell them what's going on. If they're closed, use their out-of-hours line or urgent care.
+  emergency: If the pain is severe, you're bleeding heavily, or you feel faint, get emergency care now.
+  rough_run: That's {count} rough days in a row. Your GI team would want to know, so please call them.

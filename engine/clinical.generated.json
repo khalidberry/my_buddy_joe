@@ -1,0 +1,230 @@
+{
+  "reading": {
+    "window_days": 14,
+    "early_hint_from": 5,
+    "pattern_from": 12,
+    "steady_share": 0.8,
+    "rough_share": 0.5,
+    "weekend": {
+      "min_misses": 2,
+      "share": 0.6
+    },
+    "findings": {
+      "too_early": {
+        "headline": "Too soon to say. That's an answer too.",
+        "body": "Joe needs to know about at least {needed} more days before he'll even hint at anything."
+      },
+      "routine_first": {
+        "headline": "We can't blame the medication yet.",
+        "body": "You took it {taken} of the {known} days we know about. It hasn't had a steady run, so nobody can judge it fairly, including your GI team. The plan needs fixing. You don't."
+      },
+      "steady_rough": {
+        "headline": "You've done your part. It's still rough.",
+        "body": "You took it {taken} of {known} days, and your gut was still rough on {rough} of {gut_known}. That isn't you slipping. It's worth telling your GI team now.",
+        "ask": "I've taken it {taken} of the last {known} days I tracked, and {rough} of {gut_known} days were still rough. Has it had long enough to work, and what would we look at next?"
+      },
+      "steady_settling": {
+        "headline": "Look at you. Steady, and settling.",
+        "body": "You took it {taken} of {known} days, and {calm} of {gut_known} gut days were good or okay. You did that.",
+        "ask": "I've taken it {taken} of the last {known} days I tracked, and {calm} of {gut_known} gut days were good or okay. What should we keep an eye on?"
+      },
+      "not_daily": {
+        "headline": "I can't judge this one yet.",
+        "body": "You're not on a daily medication, and I only know how to read daily ones so far. I'll keep your gut record, so your GI team can see the days between doses.",
+        "ask": "Here's how my gut has been between doses. It was rough on {rough} of {gut_known} days. Does that fit what you'd expect?"
+      }
+    },
+    "always": "Many of these medications take weeks or months to work. Joe can't tell you whether yours is working, and you shouldn't change it without your care team."
+  },
+  "redFlags": {
+    "flags": {
+      "blood": {
+        "label": "Blood",
+        "confirm": "You mentioned blood. Is that happening today?",
+        "words": ["blood", "bloody", "bleeding", "bled"]
+      },
+      "fever": {
+        "label": "Fever",
+        "confirm": "You mentioned a fever. Do you have one today?",
+        "words": ["fever", "feverish", "temperature", "chills"]
+      },
+      "severe_pain": {
+        "label": "Severe pain",
+        "confirm": "That sounds like a lot of pain. Is it severe today?",
+        "words": [
+          "severe pain",
+          "worst pain",
+          "unbearable",
+          "agony",
+          "excruciating",
+          "can't stand up",
+          "cannot stand up"
+        ]
+      }
+    },
+    "rough_days_in_a_row": 3,
+    "card": {
+      "title": "This one's for your care team.",
+      "body": "Please call your GI team today and tell them what's going on. If they're closed, use their out-of-hours line or urgent care.",
+      "emergency": "If the pain is severe, you're bleeding heavily, or you feel faint, get emergency care now.",
+      "rough_run": "That's {count} rough days in a row. Your GI team would want to know, so please call them."
+    }
+  },
+  "missedDays": {
+    "reasons": {
+      "forgot": {
+        "label": "Forgot, or fell asleep",
+        "reply": "Happens to everyone with a pillow. The plan was too easy to walk past, so let's put it in the way.",
+        "help": "cue",
+        "cues": [
+          {
+            "id": "habit",
+            "text": "Right after you {habit}. Keep it next to whatever you use, so you can't miss it."
+          },
+          {
+            "id": "pillow",
+            "text": "Put it on your pillow in the morning. You can't go to bed without moving it."
+          },
+          {
+            "id": "charger",
+            "text": "Keep it where your phone charges. Phone goes on, medication gets done."
+          },
+          {
+            "id": "alarm",
+            "text": "Set a nightly alarm and name it something only you understand."
+          }
+        ]
+      },
+      "no_privacy": {
+        "label": "No privacy, or not at home",
+        "reply": "Nobody wants to explain this one to a houseguest. Let's have a version of the plan that travels.",
+        "help": "cue",
+        "cues": [
+          {
+            "id": "pouch",
+            "text": "Pack a plain pouch with a few days' worth and what you need with it. It lives in your bag, not your bathroom."
+          },
+          {
+            "id": "last_shower",
+            "text": "When there are people around, go last for the shower. Door locked, nobody waiting."
+          },
+          {
+            "id": "own_room",
+            "text": "If the bathroom is shared, keep it in the room you sleep in and do it there at lights out."
+          }
+        ]
+      },
+      "pointless": {
+        "label": "Felt pointless",
+        "reply": "I get it. It's hard to keep doing something when nothing seems to change.",
+        "help": "record",
+        "body": "Here's what a steady stretch buys you. Two weeks of it means your GI team can look at the medication instead of wondering about the routine. That's how you get a real answer."
+      },
+      "ran_out": {
+        "label": "Ran out",
+        "reply": "That's a supply problem, not a you problem.",
+        "help": "ask",
+        "ask": "ran_out"
+      },
+      "unwell": {
+        "label": "It made me feel unwell",
+        "reply": "Then I'm not going to nudge you. That's something your GI team needs to hear.",
+        "help": "ask",
+        "ask": "unwell"
+      },
+      "other": {
+        "label": "Something else",
+        "reply": "Go on. I've heard worse.",
+        "help": "words"
+      }
+    }
+  },
+  "wording": {
+    "questions": {
+      "unsure": {
+        "who": "your pharmacist",
+        "text": "I can't remember whether I took my medication today. What should I do?",
+        "note": "Don't take another one to be safe until you've checked with them."
+      },
+      "ran_out": {
+        "who": "your pharmacist",
+        "text": "I've run out of my medication and missed at least one day. How soon can I get more, and what should I do about the days I missed?"
+      },
+      "unwell": {
+        "who": "your GI team",
+        "text": "I missed a day because the medication made me feel unwell. Is that a known side effect, and are there other options?"
+      },
+      "stopping": {
+        "who": "your GI team",
+        "text": "I'm thinking about stopping my medication. Can we talk before I do anything?"
+      }
+    },
+    "stopping": {
+      "words": [
+        "stop taking",
+        "stopping my med",
+        "stop my med",
+        "quit taking",
+        "come off it",
+        "coming off it",
+        "off my meds"
+      ],
+      "reply": "That's a fair thing to feel, and a big one to decide alone. Please talk to your GI team before you change anything."
+    },
+    "not_reviewed": "Joe's health rules haven't been checked by a clinician yet. He's a record keeper, not a doctor."
+  },
+  "boundaries": {
+    "never_say": [
+      {
+        "why": "verdict on the medication",
+        "words": ["is working", "isn't working", "not working", "is effective", "ineffective"]
+      },
+      {
+        "why": "dose or timing advice",
+        "words": [
+          "double dose",
+          "extra dose",
+          "skip a dose",
+          "dose",
+          "mg",
+          "take it at",
+          "with food",
+          "on an empty stomach"
+        ]
+      },
+      {
+        "why": "diagnosis",
+        "words": ["you have a flare", "you are flaring", "you're flaring", "remission", "infection"]
+      },
+      {
+        "why": "promises",
+        "words": ["will get better", "guarantee", "cure", "heal you", "i promise"]
+      },
+      {
+        "why": "blame",
+        "words": [
+          "you failed",
+          "your fault",
+          "you should have",
+          "lazy",
+          "excuse",
+          "non-compliant",
+          "noncompliant"
+        ]
+      },
+      {
+        "why": "food rules",
+        "words": [
+          "bad food",
+          "good food",
+          "avoid eating",
+          "trigger food",
+          "you shouldn't eat",
+          "healthy choice",
+          "unhealthy"
+        ]
+      }
+    ]
+  },
+  "reviewed": false
+}

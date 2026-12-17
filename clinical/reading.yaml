@@ -1,0 +1,41 @@
+review: { version: 1, status: draft, reviewer: null, approved_on: null, fingerprint: null }
+
+# Joe looks at the most recent days only.
+window_days: 14
+
+# Days where we know whether the medication was taken. "Not sure" doesn't count.
+early_hint_from: 5
+pattern_from: 12
+
+# Taken on at least this share of known days counts as steady.
+steady_share: 0.8
+
+# Rough on at least this share of known gut days counts as still rough.
+rough_share: 0.5
+
+# Misses cluster on weekends when there are at least this many misses,
+# and at least this share of them fall on a Saturday or Sunday.
+weekend: { min_misses: 2, share: 0.6 }
+
+findings:
+  too_early:
+    headline: Too soon to say. That's an answer too.
+    body: Joe needs to know about at least {needed} more days before he'll even hint at anything.
+  routine_first:
+    headline: We can't blame the medication yet.
+    body: You took it {taken} of the {known} days we know about. It hasn't had a steady run, so nobody can judge it fairly, including your GI team. The plan needs fixing. You don't.
+  steady_rough:
+    headline: You've done your part. It's still rough.
+    body: You took it {taken} of {known} days, and your gut was still rough on {rough} of {gut_known}. That isn't you slipping. It's worth telling your GI team now.
+    ask: I've taken it {taken} of the last {known} days I tracked, and {rough} of {gut_known} days were still rough. Has it had long enough to work, and what would we look at next?
+  steady_settling:
+    headline: Look at you. Steady, and settling.
+    body: You took it {taken} of {known} days, and {calm} of {gut_known} gut days were good or okay. You did that.
+    ask: I've taken it {taken} of the last {known} days I tracked, and {calm} of {gut_known} gut days were good or okay. What should we keep an eye on?
+  not_daily:
+    headline: I can't judge this one yet.
+    body: You're not on a daily medication, and I only know how to read daily ones so far. I'll keep your gut record, so your GI team can see the days between doses.
+    ask: Here's how my gut has been between doses. It was rough on {rough} of {gut_known} days. Does that fit what you'd expect?
+
+# Added to every finding.
+always: Many of these medications take weeks or months to work. Joe can't tell you whether yours is working, and you shouldn't change it without your care team.
