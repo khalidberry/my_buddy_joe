@@ -222,7 +222,10 @@ export function Roll({ initial, serverToday }: { initial: Record; serverToday: L
                   {weekday(d.day)} {Number(d.day.slice(8))}
                 </li>
               ) : (
-                <li key={d.day} className="border-b-3 border-dashed border-[#d3bd98] bg-paper">
+                <li
+                  key={d.day}
+                  className={`border-b-3 border-dashed border-[#d3bd98] ${open === d.day ? "bg-[#f6e6c8]" : "bg-paper"}`}
+                >
                   <button
                     type="button"
                     className="flex min-h-14 w-full cursor-pointer items-center gap-3 px-5 py-2.5 text-left hover:bg-[#f8ecd6]"
@@ -246,9 +249,11 @@ export function Roll({ initial, serverToday }: { initial: Record; serverToday: L
                           .join(", ") || "Nothing yet"}
                       </span>
                     </span>
-                    <span className="flex shrink-0 items-center gap-1.5 text-base font-bold underline underline-offset-4">
-                      <Icon name="pencil" size={17} />
-                      {open === d.day ? "Done" : d.medication || d.gut ? "Change" : "Fill in"}
+                    <span
+                      className={`grid size-9 shrink-0 place-items-center rounded-full ${open === d.day ? "bg-ink text-paper" : "text-ink"}`}
+                    >
+                      <Icon name="pencil" size={19} />
+                      <span className="sr-only">Edit</span>
                     </span>
                   </button>
                   {open === d.day && (

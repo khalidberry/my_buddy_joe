@@ -151,12 +151,13 @@ export function OwnWords({
   }
 
   const reading = stage.at === "reading";
+  const listening = voice.state === "on" && !reading;
   return (
     <form
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        if (text.trim() || voice.state === "on") send();
+        if (text.trim() || listening) send();
       }}
     >
       <label className="joe-say" htmlFor="words">
@@ -164,28 +165,32 @@ export function OwnWords({
       </label>
       <textarea
         id="words"
-        className="joe-write min-h-28"
+        className={`joe-write min-h-28 ${listening ? "joe-hearing" : ""}`}
         value={text}
         onChange={(e) => write(e.target.value)}
-        placeholder="was at my sister's, no privacy, gut was awful"
+        placeholder={
+          listening ? "Go on. I'm all ears." : "was at my sister's, no privacy, gut was awful"
+        }
         maxLength={MAX_WORDS}
-        readOnly={voice.state === "on"}
+        readOnly={listening}
         disabled={reading}
       />
-      {voice.supported && (
+      <p aria-live="polite" className="font-bold empty:hidden">
+        {stage.at === "writing" && stage.trouble}
+      </p>
+      {voice.supported && !reading && (
         <button
           type="button"
           className="joe-choice flex items-center gap-2.5 justify-self-start"
-          aria-pressed={voice.state === "on"}
-          disabled={reading}
+          aria-pressed={listening}
           onClick={() => {
-            if (voice.state === "on") return voice.stop();
+            if (listening) return voice.stop();
             before.current = text;
             voice.start();
           }}
         >
-          <Icon name="mic" />
-          {voice.state === "on" ? "I'm listening. Tap to stop" : "Talk instead"}
+          {listening ? <SoundBars /> : <Icon name="mic" />}
+          {listening ? "Listening. Tap when you're done" : "Talk instead"}
         </button>
       )}
       <p aria-live="polite" className="empty:hidden">
@@ -199,10 +204,9 @@ export function OwnWords({
         {voice.supported &&
           " If you talk, your browser turns it into text, and some send the sound to their maker to do that. I never get the recording."}
       </p>
-      <p aria-live="polite">{stage.at === "writing" && stage.trouble}</p>
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" className="joe-press" disabled={reading}>
-          {reading ? "Listening…" : "Tell Joe"}
+          {reading ? "Reading it…" : "Tell Joe"}
         </button>
         <button type="button" className="joe-link" onClick={onClose}>
           I'd rather tap
@@ -211,3 +215,12 @@ export function OwnWords({
     </form>
   );
 }
+
+const SoundBars = () => (
+  <span className="joe-bars" aria-hidden="true">
+    <i />
+    <i />
+    <i />
+    <i />
+  </span>
+);

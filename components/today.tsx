@@ -406,7 +406,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
               className="joe-note"
               onClick={() => setAside({ is: "flags", day: today, picked: now.flags })}
             >
-              Something's worrying me
+              Something's worrying me…
             </button>
           </section>
         )}
