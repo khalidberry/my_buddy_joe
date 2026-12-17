@@ -62,6 +62,7 @@ export const ClinicalRules = z.object({
       stopping: question,
     }),
     stopping: z.object({ words: z.array(z.string()).min(1), reply: z.string() }),
+    two_weeks: z.string(),
     not_reviewed: z.string(),
   }),
   boundaries: z.object({

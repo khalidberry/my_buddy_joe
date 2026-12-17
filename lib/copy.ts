@@ -51,6 +51,14 @@ export const HABITS = [
   "take off your glasses",
 ] as const;
 
+/** Ready-made answers, so nobody has to think of something clever to get started. */
+export const CODE_NAMES = ["the night shift", "the boring one", "my nine o'clock"] as const;
+export const BAD_DAY_LINES = [
+  "I won't let five seconds get in the way of healing.",
+  "One rough day isn't the whole story.",
+  "I've had days like this before. They ended.",
+] as const;
+
 export const STEP_WORDS: Record<Step, { label: string; ask: string; yes: string; no: string }> = {
   walk: {
     label: "A short walk",

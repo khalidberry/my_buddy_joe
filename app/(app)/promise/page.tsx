@@ -29,43 +29,51 @@ export default async function PromisePage() {
               {person.reflection ?? plainReflection(person, days)}
             </p>
           </section>
-          <section className="joe-sheet">
-            <h2 className="font-joe text-2xl font-semibold">What we'll do</h2>
-            <p className="mt-2">
-              {daily
-                ? `Give ${it} a steady run, so you and your GI team can finally ask the right question: is it the medication, or was it the routine?`
-                : "Keep a record of the days between doses, so your next appointment starts with facts instead of “so, how have you been?”"}
-            </p>
-            {plan && <p className="mt-3 font-bold">First up: {plan}</p>}
-          </section>
-          <section className="joe-sheet">
-            <h2 className="font-joe text-2xl font-semibold">What I need from you</h2>
-            <p className="mt-2">
-              Twenty seconds a day, and the truth. “Missed it” and “not sure” are both good answers.
-            </p>
-          </section>
-          <section className="joe-sheet">
-            <h2 className="font-joe text-2xl font-semibold">What I promise</h2>
-            <p className="mt-2">
-              No streaks to lose. No lectures. Your record is yours, and you decide who sees it. If
-              I don't know something, I'll say so.
-            </p>
-          </section>
+          {daily ? (
+            <section className="joe-sheet">
+              <h2 className="font-joe text-2xl font-semibold">Here's my idea: two weeks.</h2>
+              <p className="mt-2">
+                Give me twenty seconds a day for two weeks, and I'll count the{" "}
+                {days.length || "few"} days you just told me about. We find out together if {it} has
+                had a fair go.
+              </p>
+              <p className="mt-3">{clinical.wording.two_weeks}</p>
+              <p className="mt-3">
+                You can stop whenever you like. If two weeks sounds long, just do tomorrow.
+              </p>
+              {plan && <p className="mt-3 font-bold">First up: {plan}</p>}
+            </section>
+          ) : (
+            <section className="joe-sheet">
+              <h2 className="font-joe text-2xl font-semibold">Here's my idea.</h2>
+              <p className="mt-2">
+                Give me twenty seconds a day. I'll keep track of the days between doses, so your
+                next appointment starts with facts instead of “so, how have you been?”
+              </p>
+            </section>
+          )}
           {daily && (
             <section className="joe-sheet">
-              <h2 className="font-joe text-2xl font-semibold">Where two weeks gets you</h2>
-              <p className="mt-2">One of these, for example:</p>
+              <h2 className="font-joe text-2xl font-semibold">What you'd have by then</h2>
+              <p className="mt-2">Something real to take to your GI team. For example:</p>
               <p className="mt-3 font-joe text-xl leading-snug">
-                “13 of 14 days, and still rough. That isn't you slipping. Take this to your GI
-                team.”
+                “13 of 14 days, and still rough. That isn't you slipping.”
               </p>
               <p className="my-2">or</p>
               <p className="font-joe text-xl leading-snug">
                 “13 of 14 days, and most of them calm. The steady part was you.”
               </p>
-              <p className="mt-4">Either way, you'll know more than you do tonight.</p>
+              <p className="mt-4">Whichever it is, you won't be guessing any more.</p>
             </section>
           )}
+          <section className="joe-sheet">
+            <h2 className="font-joe text-2xl font-semibold">What I promise</h2>
+            <p className="mt-2">
+              “Missed it” and “not sure” are always good answers. No streaks to lose. No lectures.
+              Your record is yours, and you decide who sees it. If I don't know something, I'll say
+              so.
+            </p>
+          </section>
           <section className="joe-sheet">
             <Link href="/today" className="joe-ink inline-block text-xl">
               Finally. Let's go

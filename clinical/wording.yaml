@@ -20,4 +20,7 @@ stopping:
   words: [stop taking, stopping my med, stop my med, quit taking, come off it, coming off it, off my meds]
   reply: That's a fair thing to feel, and a big one to decide alone. Please talk to your GI team before you change anything.
 
+# Why two weeks. Shown on the promise.
+two_weeks: Two weeks is enough to see if the routine's been steady. It may not be long enough to judge the medication, and that's a call for your GI team anyway.
+
 not_reviewed: Joe's health rules haven't been checked by a clinician yet. He's a record keeper, not a doctor.

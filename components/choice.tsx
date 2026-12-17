@@ -30,6 +30,34 @@ export function Choices<T extends string>({
   );
 }
 
+/** Ready-made answers for a writing box. Tapping one fills it in, and it can still be changed. */
+export function Ideas({
+  ideas,
+  value,
+  onPick,
+}: {
+  ideas: readonly string[];
+  value: string;
+  onPick: (idea: string) => void;
+}) {
+  return (
+    <fieldset className="flex flex-wrap gap-2.5">
+      <legend className="mb-2 text-[var(--quiet)]">Borrow one of mine, or write your own.</legend>
+      {ideas.map((idea) => (
+        <button
+          key={idea}
+          type="button"
+          className="joe-choice text-left"
+          aria-pressed={value === idea}
+          onClick={() => onPick(value === idea ? "" : idea)}
+        >
+          {idea}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
 export const MEDICATION_CHOICES = [
   { value: "taken", label: "Took it" },
   { value: "missed", label: "Missed it" },

@@ -157,6 +157,28 @@ body {
   .joe-write::placeholder {
     color: #7a6a62;
   }
+  .joe-tool {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.6rem 1rem;
+    border-radius: 4px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .joe-tool:hover {
+    transform: translateY(-2px);
+  }
+  .joe-tool:active {
+    transform: translateY(1px);
+  }
   .joe-link {
     text-decoration: underline;
     text-underline-offset: 4px;

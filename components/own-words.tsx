@@ -6,6 +6,8 @@ import { clinical } from "@/engine/clinical";
 import { flagsMentioned, mentionsStopping } from "@/engine/red-flags";
 import type { Flag } from "@/engine/types";
 import { AskSomeone } from "./ask-someone";
+import { Icon } from "./icons";
+import { useVoice } from "./use-voice";
 
 const HEARD = {
   taken: "You took it",
@@ -15,6 +17,8 @@ const HEARD = {
   okay: "Your gut was okay",
   rough: "Your gut was rough",
 } as const;
+
+const MAX_WORDS = 500;
 
 type Stage =
   | { at: "writing"; trouble?: string }
@@ -44,9 +48,14 @@ export function OwnWords({
   const [text, setText] = useState("");
   const [asked, setAsked] = useState(false);
   const [stage, setStage] = useState<Stage>({ at: "writing" });
+  const before = useRef("");
+  const voice = useVoice((words) =>
+    setText(`${before.current} ${words}`.trim().slice(0, MAX_WORDS)),
+  );
   const sorting = useRef<Promise<Heard | null>>(Promise.resolve(null));
 
   const send = () => {
+    voice.stop();
     sorting.current = listen(text).catch(() => null);
     const flags = flagsMentioned(text, clinical);
     setAsked(flags.length > 0);
@@ -146,12 +155,36 @@ export function OwnWords({
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder="was at my sister's, no privacy, gut was awful"
-        maxLength={500}
+        maxLength={MAX_WORDS}
+        readOnly={voice.state === "on"}
         disabled={reading}
       />
+      {voice.supported && (
+        <button
+          type="button"
+          className="joe-choice flex items-center gap-2.5 justify-self-start"
+          aria-pressed={voice.state === "on"}
+          disabled={reading}
+          onClick={() => {
+            if (voice.state === "on") return voice.stop();
+            before.current = text;
+            voice.start();
+          }}
+        >
+          <Icon name="mic" />
+          {voice.state === "on" ? "I'm listening. Tap to stop" : "Talk instead"}
+        </button>
+      )}
+      <p aria-live="polite" className="empty:hidden">
+        {voice.state === "blocked" &&
+          "Your browser is blocking the microphone. Allow it for this site, or type instead."}
+        {voice.state === "failed" && "I couldn't hear that. Try again, or type instead."}
+      </p>
       <p className="max-w-prose text-base text-[var(--quiet)]">
         An AI (Claude) reads this so I can fill in your day. I don't keep the message, and nothing's
         saved until you say I got it right.
+        {voice.supported &&
+          " If you talk, your browser turns it into text, and some send the sound to their maker to do that. I never get the recording."}
       </p>
       <p aria-live="polite">{stage.at === "writing" && stage.trouble}</p>
       <div className="flex flex-wrap items-center gap-4">

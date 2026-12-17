@@ -13,7 +13,7 @@
     "findings": {
       "too_early": {
         "headline": "Too soon to say. That's an answer too.",
-        "body": "Joe needs to know about at least {needed} more days before he'll even hint at anything."
+        "body": "I'll have a first hint for you once I know {needed} more of your days. No rush. We're only getting started."
       },
       "routine_first": {
         "headline": "We can't blame the medication yet.",
@@ -193,6 +193,7 @@
       ],
       "reply": "That's a fair thing to feel, and a big one to decide alone. Please talk to your GI team before you change anything."
     },
+    "two_weeks": "Two weeks is enough to see if the routine's been steady. It may not be long enough to judge the medication, and that's a call for your GI team anyway.",
     "not_reviewed": "Joe's health rules haven't been checked by a clinician yet. He's a record keeper, not a doctor."
   },
   "boundaries": {

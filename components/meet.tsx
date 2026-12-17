@@ -5,9 +5,16 @@ import { clinical } from "@/engine/clinical";
 import { helpFor } from "@/engine/repair";
 import { type Day, isDaily, type Kind, REASONS, type Reason, type Step } from "@/engine/types";
 import { type Meeting, meet, type PlanChoice } from "@/lib/actions";
-import { HABITS, KIND_CHOICES, recallReply, STEP_WORDS } from "@/lib/copy";
+import {
+  BAD_DAY_LINES,
+  CODE_NAMES,
+  HABITS,
+  KIND_CHOICES,
+  recallReply,
+  STEP_WORDS,
+} from "@/lib/copy";
 import { addDays, type LocalDate, weekday } from "@/lib/dates";
-import { Choices, GUT_CHOICES, MEDICATION_CHOICES } from "./choice";
+import { Choices, GUT_CHOICES, Ideas, MEDICATION_CHOICES } from "./choice";
 import { Help } from "./help";
 import { Bedside } from "./joe/bedside";
 
@@ -155,12 +162,13 @@ export function Meet({ today }: { today: LocalDate }) {
                   <label htmlFor="nickname">
                     Want a code name for it? I'll never call it anything else.
                   </label>
+                  <Ideas ideas={CODE_NAMES} value={nickname} onPick={setNickname} />
                   <input
                     id="nickname"
                     className="joe-write"
                     value={nickname}
                     onChange={(e) => setNickname(e.target.value)}
-                    placeholder="the night shift"
+                    placeholder="Or your own"
                     maxLength={40}
                   />
                   <button type="submit" className="joe-press justify-self-start">
@@ -289,6 +297,7 @@ export function Meet({ today }: { today: LocalDate }) {
                   you than from a toilet roll.
                 </p>
               </div>
+              <Ideas ideas={BAD_DAY_LINES} value={line} onPick={setLine} />
               <label className="sr-only" htmlFor="line">
                 Your line
               </label>
@@ -297,7 +306,7 @@ export function Meet({ today }: { today: LocalDate }) {
                 className="joe-write min-h-24"
                 value={line}
                 onChange={(e) => setLine(e.target.value)}
-                placeholder="I won't let five seconds get in the way of healing."
+                placeholder="Or your own"
                 maxLength={200}
               />
               <button type="submit" className="joe-press justify-self-start">
@@ -309,8 +318,11 @@ export function Meet({ today }: { today: LocalDate }) {
           {screen === "step" && (
             <div className="grid gap-6">
               <div>
-                <p className="joe-say">Want one small extra?</p>
-                <p className="mt-2 text-[var(--quiet)]">One. Not five. You have enough going on.</p>
+                <p className="joe-say">Last one. Want to build a small habit too?</p>
+                <p className="mt-2 max-w-prose text-[var(--quiet)]">
+                  {daily ? `It's separate from ${it}. ` : ""}Pick one and I'll ask how it went on
+                  your better days. Skip it if you've enough going on.
+                </p>
               </div>
               <div className="flex flex-wrap gap-2.5">
                 {(Object.keys(STEP_WORDS) as Step[]).map((s) => (
@@ -330,7 +342,7 @@ export function Meet({ today }: { today: LocalDate }) {
                   disabled={saving === "busy"}
                   onClick={() => finish(null)}
                 >
-                  No extras
+                  Skip it
                 </button>
               </div>
               <p aria-live="polite">

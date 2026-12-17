@@ -23,7 +23,7 @@ compare_weeks_from: 3
 findings:
   too_early:
     headline: Too soon to say. That's an answer too.
-    body: Joe needs to know about at least {needed} more days before he'll even hint at anything.
+    body: I'll have a first hint for you once I know {needed} more of your days. No rush. We're only getting started.
   routine_first:
     headline: We can't blame the medication yet.
     body: You took it {taken} of the {known} days we know about. It hasn't had a steady run, so nobody can judge it fairly, including your GI team. The plan needs fixing. You don't.

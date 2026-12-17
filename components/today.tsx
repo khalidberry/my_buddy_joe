@@ -13,6 +13,7 @@ import { AskSomeone } from "./ask-someone";
 import { CareCard } from "./care-card";
 import { Choices, GUT_CHOICES, MEDICATION_CHOICES } from "./choice";
 import { Help } from "./help";
+import { Icon } from "./icons";
 import { Bedside } from "./joe/bedside";
 import { Meal } from "./meal";
 import { OwnWords } from "./own-words";
@@ -385,31 +386,30 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
           {body}
         </div>
         {!aside && q.ask !== "care" && (
-          <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-base text-[var(--quiet)]">
+          <section className="mt-9 grid gap-2.5 sm:grid-cols-3" aria-label="More ways to tell Joe">
             <button
               type="button"
-              className="cursor-pointer underline underline-offset-4"
+              className="joe-tool"
               onClick={() => setAside({ is: "words", day: q.ask === "yesterday" ? q.day : today })}
             >
+              <Icon name="pencil" />
               Say it in my own words
             </button>
             {!rough && (
-              <button
-                type="button"
-                className="cursor-pointer underline underline-offset-4"
-                onClick={() => setAside({ is: "meal" })}
-              >
+              <button type="button" className="joe-tool" onClick={() => setAside({ is: "meal" })}>
+                <Icon name="camera" />
                 Snap a meal
               </button>
             )}
             <button
               type="button"
-              className="cursor-pointer underline underline-offset-4"
+              className="joe-tool"
               onClick={() => setAside({ is: "flags", day: today, picked: now.flags })}
             >
+              <Icon name="care" />
               Something's worrying me
             </button>
-          </p>
+          </section>
         )}
       </main>
       <Bedside smile={now.medication === "taken" ? 0.85 : 0.35} rough={rough} />
