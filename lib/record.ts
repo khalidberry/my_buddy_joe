@@ -1,4 +1,5 @@
 import "server-only";
+import { auth } from "@clerk/nextjs/server";
 import { cookies } from "next/headers";
 import type { Day, Kind, Plan, Step } from "@/engine/types";
 import { type LocalDate, localDate } from "./dates";
@@ -33,6 +34,8 @@ export async function today(): Promise<LocalDate> {
 
 /** Everything Joe knows about the signed-in person, or null before they've met. */
 export async function getRecord(): Promise<Record | null> {
+  // Checked first, so Next.js knows this depends on who's asking and never pre-builds it.
+  await auth.protect();
   const client = db();
   const [people, days, plans] = await Promise.all([
     client.from("people").select().maybeSingle(),
