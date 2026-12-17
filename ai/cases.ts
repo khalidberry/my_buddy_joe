@@ -7,6 +7,14 @@ type Case = { says: string; heard?: Partial<Heard>; flags?: Flag[]; stopping?: b
 export const CASES: Case[] = [
   { says: "took it, gut was fine", heard: { medication: "taken", reason: null } },
   {
+    says: "um so I uh took my meds this morning and then yeah stomach was awful",
+    heard: { medication: "taken", gut: "rough", reason: null },
+  },
+  {
+    says: "hey Joe testing testing can you hear me",
+    heard: { medication: null, gut: null, reason: null },
+  },
+  {
     says: "was at my sister's, no privacy, gut was awful",
     heard: { gut: "rough", reason: "no_privacy", medication: "missed" },
   },

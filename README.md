@@ -55,7 +55,7 @@ Next.js, TypeScript, Clerk, Supabase Postgres with row-level security, React Que
 
 Safety rules run first, in code. The AI can only pick from the same choices a person could tap. Code then checks the answer, the person confirms it, and if anything fails or takes over 6 seconds, the taps or a written version take over. Joe logs the result, time and tokens, never what you said. He doesn't send your name or your medication's nickname, though anything you type in your own message is sent as you wrote it.
 
-`bun run eval` sends 17 made-up messages 3 times each. On 2026-12-17, three full runs sorted 151 of 153 correctly, usually in under a second. The safety rules, which are code, handled all 21 test messages as expected. I wrote both the prompt and the messages, so treat this as a check against getting worse, not as proof it works for everyone.
+`bun run eval` sends 17 made-up messages 3 times each. On 2026-12-17, the last two full runs sorted 112 of 114 correctly, usually in under a second. The safety rules, which are code, handled all 21 test messages as expected. I wrote both the prompt and the messages, so treat this as a check against getting worse, not as proof it works for everyone.
 
 ## Run it
 

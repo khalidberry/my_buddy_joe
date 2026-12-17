@@ -179,6 +179,44 @@ body {
   .joe-tool:active {
     transform: translateY(1px);
   }
+  /* A folded note, slipped to Joe. Quiet, because the thing on it is hard to say. */
+  .joe-note {
+    --fold: 1.1rem;
+    position: relative;
+    justify-self: start;
+    min-height: 3rem;
+    margin: 0.9rem 0 0 0.35rem;
+    padding: 0.6rem 2.1rem 0.6rem 1rem;
+    background: #ecd9bb;
+    color: var(--color-ink);
+    font-size: 1rem;
+    text-align: left;
+    cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+    transform: rotate(-1.6deg);
+    transition: transform 160ms ease-out;
+  }
+  .joe-note::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--fold);
+    height: var(--fold);
+    background: var(--color-paper);
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+  }
+  .joe-note:hover {
+    transform: rotate(0deg) translateY(-2px);
+  }
+  .joe-note:active {
+    transform: rotate(0deg) translateY(1px);
+  }
+  /* The folded shape would cut off a ring drawn outside it. */
+  .joe-note:focus-visible {
+    outline-color: var(--color-ink);
+    outline-offset: -5px;
+  }
   .joe-link {
     text-decoration: underline;
     text-underline-offset: 4px;

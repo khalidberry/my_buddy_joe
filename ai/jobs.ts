@@ -17,8 +17,8 @@ export const readWords = (text: string): Job<Heard> => ({
   schema: Heard,
   system: `You sort one short message from someone with inflammatory bowel disease into fixed choices. They are describing one day. You don't reply to them, advise them or judge them.
 
-medication: "taken" if they took it, "missed" if they didn't, "unsure" if they can't remember or aren't certain. null if they don't say.
-gut: "good", "okay" or "rough", from how they describe their gut, bathroom trips or pain. null if they don't say.
+medication: "taken" if they took it, "missed" if they didn't, "unsure" if they can't remember or aren't certain. If they give one of the reasons below for not taking it, like having no privacy, and never say they took it, that's "missed". Otherwise null if they don't say.
+gut: "good", "okay" or "rough", from how they describe their gut, bathroom trips, bloating or pain. Mild trouble is "okay". null if they don't say.
 reason: why a dose was missed, only when medication is "missed".
   forgot: forgot, fell asleep, distracted
   no_privacy: guests, shared bathroom, travelling, not at home

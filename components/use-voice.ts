@@ -28,6 +28,7 @@ function findMaker(): Maker | undefined {
 export function useVoice(onWords: (words: string) => void) {
   const [state, setState] = useState<"off" | "on" | "blocked" | "failed">("off");
   const current = useRef<Recognition | null>(null);
+  const ended = useRef<() => void>(() => {});
   useEffect(() => () => current.current?.abort(), []);
 
   const start = () => {
@@ -47,7 +48,10 @@ export function useVoice(onWords: (words: string) => void) {
       if (e.error === "aborted" || e.error === "no-speech") return;
       setState(e.error === "not-allowed" ? "blocked" : "failed");
     };
-    r.onend = () => setState((s) => (s === "on" ? "off" : s));
+    r.onend = () => {
+      setState((s) => (s === "on" ? "off" : s));
+      ended.current();
+    };
     current.current = r;
     setState("on");
     try {
@@ -57,10 +61,14 @@ export function useVoice(onWords: (words: string) => void) {
     }
   };
 
-  return {
-    supported: findMaker() !== undefined,
-    state,
-    start,
-    stop: () => current.current?.stop(),
-  };
+  /** The last few words can arrive after someone stops, so this waits for them. */
+  const stop = () =>
+    new Promise<void>((done) => {
+      if (state !== "on") return done();
+      ended.current = done;
+      setTimeout(done, 1500);
+      current.current?.stop();
+    });
+
+  return { supported: findMaker() !== undefined, state, start, stop };
 }

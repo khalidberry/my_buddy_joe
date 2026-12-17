@@ -386,7 +386,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
           {body}
         </div>
         {!aside && q.ask !== "care" && (
-          <section className="mt-9 grid gap-2.5 sm:grid-cols-3" aria-label="More ways to tell Joe">
+          <section className="mt-9 grid gap-2.5 sm:grid-cols-2" aria-label="More ways to tell Joe">
             <button
               type="button"
               className="joe-tool"
@@ -403,10 +403,9 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
             )}
             <button
               type="button"
-              className="joe-tool"
+              className="joe-note"
               onClick={() => setAside({ is: "flags", day: today, picked: now.flags })}
             >
-              <Icon name="care" />
               Something's worrying me
             </button>
           </section>

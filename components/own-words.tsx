@@ -20,6 +20,9 @@ const HEARD = {
 
 const MAX_WORDS = 500;
 
+const OUT_OF_REACH =
+  "Something went wrong on my end, not yours. Your words are still here, so try again, or tap instead.";
+
 type Stage =
   | { at: "writing"; trouble?: string }
   | { at: "reading" }
@@ -48,24 +51,34 @@ export function OwnWords({
   const [text, setText] = useState("");
   const [asked, setAsked] = useState(false);
   const [stage, setStage] = useState<Stage>({ at: "writing" });
+  // The latest words, for when they're still arriving as someone presses "Tell Joe".
+  const latest = useRef("");
+  const write = (words: string) => {
+    latest.current = words.slice(0, MAX_WORDS);
+    setText(latest.current);
+  };
   const before = useRef("");
-  const voice = useVoice((words) =>
-    setText(`${before.current} ${words}`.trim().slice(0, MAX_WORDS)),
-  );
+  const voice = useVoice((words) => write(`${before.current} ${words}`.trim()));
   const sorting = useRef<Promise<Heard | null>>(Promise.resolve(null));
 
-  const send = () => {
-    voice.stop();
-    sorting.current = listen(text).catch(() => null);
-    const flags = flagsMentioned(text, clinical);
+  const send = async () => {
+    setStage({ at: "reading" });
+    await voice.stop();
+    const said = latest.current.trim();
+    if (!said) return setStage({ at: "writing", trouble: "I didn't hear anything. Try again?" });
+    sorting.current = listen(said).catch(() => null);
+    const flags = flagsMentioned(said, clinical);
     setAsked(flags.length > 0);
     if (flags.length > 0) setStage({ at: "flags", left: flags, yes: [] });
     else afterFlags();
   };
   const afterFlags = () => {
-    if (mentionsStopping(text, clinical)) setStage({ at: "stopping" });
+    if (mentionsStopping(latest.current, clinical)) setStage({ at: "stopping" });
     else sayBack();
   };
+  const tooVague = daily
+    ? "I read that, but I can't tell how your gut was or whether you took it. Add either one, like “took it, gut was rough”."
+    : "I read that, but I can't tell how your gut was. Add that bit, like “gut was rough”.";
   const sayBack = async () => {
     setStage({ at: "reading" });
     const sorted = await sorting.current;
@@ -75,7 +88,7 @@ export function OwnWords({
       reason: daily ? sorted.reason : null,
     };
     if (heard?.medication || heard?.gut) setStage({ at: "check", heard });
-    else setStage({ at: "writing", trouble: "I didn't quite catch that. Tapping works too." });
+    else setStage({ at: "writing", trouble: sorted ? tooVague : OUT_OF_REACH });
   };
 
   if (stage.at === "flags") {
@@ -143,7 +156,7 @@ export function OwnWords({
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        if (text.trim()) send();
+        if (text.trim() || voice.state === "on") send();
       }}
     >
       <label className="joe-say" htmlFor="words">
@@ -153,7 +166,7 @@ export function OwnWords({
         id="words"
         className="joe-write min-h-28"
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => write(e.target.value)}
         placeholder="was at my sister's, no privacy, gut was awful"
         maxLength={MAX_WORDS}
         readOnly={voice.state === "on"}
