@@ -59,7 +59,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
   const answerMedication = (day: LocalDate, medication: "taken" | "missed" | "unsure") => {
     logDay({ day, medication });
     if (medication === "unsure") setAside({ is: "unsure" });
-    say(medication === "taken" ? "Done. You've spent longer deciding what to watch." : null);
+    say(medication === "taken" ? "Five seconds. Done. That's the whole trick." : null);
   };
 
   const repair = (reason: Reason, done: () => void) => (
@@ -68,7 +68,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
       onAccept={(cue) => {
         choose({ cueId: cue.id, status: "active" });
         if (active) choose({ cueId: active.cueId, status: "broken" });
-        say("New plan. The old one has been flushed.");
+        say("Good. New plan. The old one had its chance.");
         done();
       }}
       onReject={(cue) => choose({ cueId: cue.id, status: "rejected" })}
@@ -164,7 +164,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
         onClose={() => setAside(null)}
         onSave={(meals) => {
           logDay({ day: today, meals });
-          say("On the sheet. Looks better than my lunch. I don't get lunch.");
+          say("On the sheet. No notes from me.");
           setAside(null);
         }}
       />
@@ -292,11 +292,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
           options={GUT_CHOICES}
           onChoose={(gut) => {
             logDay({ day: today, gut });
-            setSaid(
-              gut === "good"
-                ? "A good one. Frame it. Actually, I've written it on toilet paper, which is close."
-                : null,
-            );
+            setSaid(gut === "good" ? "A good one. Write that down. Oh, I just did." : null);
             if (gut === "rough") setAside({ is: "flags", day: today, picked: now.flags });
           }}
         />
@@ -345,9 +341,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
       <div className="grid gap-5">
         <div>
           <p className="joe-say">That's today done.</p>
-          <p className="mt-2 text-lg">
-            Now go and do literally anything else. I'll be here. I'm a toilet roll.
-          </p>
+          <p className="mt-2 text-lg">Now go and do literally anything else.</p>
         </div>
         {plan && active && (
           <div className="max-w-prose border-y-2 border-dashed border-[var(--line)] py-4">

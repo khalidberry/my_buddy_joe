@@ -11,16 +11,16 @@ export const MOMENTS = [
 
 export function openingReply(count: number): string {
   return [
-    "None? Show-off. Come in anyway, I'll show you how the other half sits.",
-    "One's enough. I believe you. I've seen things.",
-    "Two. I had a feeling. You checked where the bathroom was first.",
-    "Three. Oh, you're one of us. There's no jacket, but you already know every toilet in town.",
-    "All four. Somebody get this person a spare roll. Oh, wait. Hi.",
+    "None? Lucky. Come in anyway, I'll show you around.",
+    "One's enough. I believe you.",
+    "Two. I had a feeling about you.",
+    "Three. Oh, you're one of us.",
+    "All four. Somebody get this person a spare roll. Oh, wait.",
   ][Math.min(Math.max(count, 0), 4)];
 }
 
 export const KIND_CHOICES: { kind: Kind; label: string; reply: string }[] = [
-  { kind: "pill", label: "Pill", reply: "Pill. The classic. Goes in the respectable end." },
+  { kind: "pill", label: "Pill", reply: "Pill. The classic." },
   {
     kind: "suppository",
     label: "Suppository",
@@ -29,17 +29,17 @@ export const KIND_CHOICES: { kind: Kind; label: string; reply: string }[] = [
   {
     kind: "enema",
     label: "Enema",
-    reply: "Enema. You deserve a medal, a podcast and a very good towel.",
+    reply: "Enema. You deserve a medal and a decent podcast.",
   },
   {
     kind: "injection",
     label: "Injection",
-    reply: "Injection. Braver than me. I fall apart if I get damp.",
+    reply: "Injection. Braver than me. I'm scared of water.",
   },
   {
     kind: "infusion",
     label: "Infusion",
-    reply: "Infusion. A chair, a drip and somebody else's choice of TV channel.",
+    reply: "Infusion. A chair, a drip and daytime TV.",
   },
 ];
 
@@ -55,19 +55,19 @@ export const STEP_WORDS: Record<Step, { label: string; ask: string; yes: string;
   walk: {
     label: "A short walk",
     ask: "Did you get a walk in?",
-    yes: "Good. Fresh air and everything. I only go out in shopping bags.",
+    yes: "Good. Fresh air and everything.",
     no: "Fine. The pavement will be there tomorrow.",
   },
   meal: {
     label: "One meal at a regular time",
     ask: "Did you eat at your usual time?",
-    yes: "Look at you, with a schedule. Like a train, but on time.",
+    yes: "Look at you, with a schedule.",
     no: "Fine. Tomorrow has meals too.",
   },
   bedtime: {
     label: "A regular bedtime",
     ask: "Did you get to bed on time last night?",
-    yes: "Sensible. Slightly boring. I've never been prouder.",
+    yes: "Sensible. Slightly boring. I'm proud.",
     no: "Fine. The bed isn't offended.",
   },
 };
@@ -82,11 +82,11 @@ export function recallReply(days: { medication?: string | null; gut?: string | n
   if (missed > 0) {
     return rough > 0
       ? "Thanks for being straight with me."
-      : "Thanks for being straight with me. Most people round up. I live in a bathroom, I hear things.";
+      : "Thanks for being straight with me. Most people round up.";
   }
   if (unsure > 0) return "“Not sure” is a real answer. Better than a confident guess.";
   if (taken === 3 && rough === 0) {
-    return "Three for three. I'd applaud, but look at me. No arms.";
+    return "Three for three. Show-off.";
   }
   return "Got it. That's a start.";
 }
