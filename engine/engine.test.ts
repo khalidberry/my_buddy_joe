@@ -6,7 +6,7 @@ import { clinical } from "./clinical";
 import generated from "./clinical.generated.json";
 import { nextQuestion } from "./next-question";
 import { read } from "./reading";
-import { careAlert, flagsMentioned, mentionsStopping } from "./red-flags";
+import { careAlert, careKey, flagsMentioned, mentionsStopping } from "./red-flags";
 import { cueText, helpFor } from "./repair";
 import { blankDay, type Day, type Gut, type Kind, type Medication } from "./types";
 
@@ -103,6 +103,25 @@ describe("red flags", () => {
     expect(careAlert(today({ flags: ["blood"] }), SUNDAY, clinical)?.flags).toEqual(["blood"]);
     expect(careAlert(today({ gut: "okay" }), SUNDAY, clinical)).toBeNull();
   });
+  test("yesterday's flag still counts, last week's doesn't", () => {
+    const on = (day: string) => [{ ...blankDay(day), flags: ["blood" as const] }];
+    expect(careAlert(on("2026-12-19"), SUNDAY, clinical)?.flagDay).toBe("2026-12-19");
+    expect(careAlert(on("2026-12-18"), SUNDAY, clinical)).toBeNull();
+  });
+  test("a flag in the last two weeks means no praise", () => {
+    const days = roll("TTTTTTTTTTTTTT", "GGGGGGGGGGGGGG");
+    days[3] = { ...days[3], flags: ["blood"] };
+    expect(read(days, SUNDAY, "pill", clinical).finding).toBe("steady_unsettled");
+  });
+  test.each([
+    ["severe stomach pain", "severe_pain"],
+    ["the pain is severe", "severe_pain"],
+    ["severe cramps all night", "severe_pain"],
+    ["I bleed every time I go", "blood"],
+    ["had a temp of 39", "fever"],
+  ] as const)("'%s' makes Joe ask", (text, flag) => {
+    expect(flagsMentioned(text, clinical)).toEqual([flag]);
+  });
   test("three rough days in a row count, two don't, and a gap breaks the run", () => {
     expect(careAlert(roll("...", "RRR"), SUNDAY, clinical)?.roughRun).toBe(3);
     expect(careAlert(roll("...", ".RR"), SUNDAY, clinical)).toBeNull();
@@ -143,6 +162,9 @@ describe("repair", () => {
     expect(helpFor("ran_out", habit, [], clinical)).toMatchObject({ who: "your pharmacist" });
     expect(helpFor("pointless", habit, [], clinical).kind).toBe("record");
   });
+  test("no jokes about a miss on a rough day", () => {
+    expect(helpFor("no_privacy", habit, [], clinical, true).reply).not.toContain("houseguest");
+  });
   test("every cue a person can accept has words to show later", () => {
     expect(cueText("pouch", habit, clinical)).toContain("plain pouch");
     expect(cueText("nope", habit, clinical)).toBeNull();
@@ -170,6 +192,14 @@ describe("the next question", () => {
   test("a red flag comes before everything", () => {
     const days = [{ ...blankDay(SUNDAY), flags: ["fever" as const] }];
     expect(ask({ days, joined: "2026-12-10" })).toBe("care");
+  });
+  test("reading one card never hides a new one", () => {
+    const run = roll("TTT", "RRR");
+    const alert = careAlert(run, SUNDAY, clinical);
+    const seen = alert ? [careKey(alert)] : [];
+    expect(ask({ days: run, seen })).not.toBe("care");
+    const worse = [...run.slice(0, 2), { ...run[2], flags: ["blood" as const] }];
+    expect(ask({ days: worse, seen })).toBe("care");
   });
   test("a miss is followed by why", () => {
     expect(ask({ days: roll("M") })).toBe("reason");
@@ -201,8 +231,16 @@ describe("the next question", () => {
         },
         clinical,
       );
-    expect(on("TMMTTTTT.")).toMatchObject({ ask: "medication", day: saturday, slippery: true });
-    expect(on("TTTTMTMT.")).toMatchObject({ ask: "medication", day: saturday, slippery: false });
+    expect(on("TTTTTTMMTTTTT.")).toMatchObject({
+      ask: "medication",
+      day: saturday,
+      slippery: true,
+    });
+    expect(on("TTTTMTMTTTTTT.")).toMatchObject({
+      ask: "medication",
+      day: saturday,
+      slippery: false,
+    });
   });
 });
 
@@ -211,6 +249,8 @@ describe("what AI is never allowed to say", () => {
     ["Sounds like your medication isn't working.", "verdict on the medication"],
     ["Try taking an extra dose tomorrow.", "dose or timing advice"],
     ["That isn’t working for you.", "verdict on the medication"],
+    ["It doesn't work.", "verdict on the medication"],
+    ["It's clearly helping you.", "verdict on the medication"],
     ["You should have set an alarm.", "blame"],
   ])("%s", (text, why) => {
     expect(breaksBoundary(text, clinical)).toBe(why);

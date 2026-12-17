@@ -7,6 +7,7 @@ const cue = z.object({ id: z.string(), text: z.string() });
 const reason = z.object({
   label: z.string(),
   reply: z.string(),
+  gentle: z.string().optional(),
   help: z.enum(["cue", "record", "ask", "words"]),
   cues: z.array(cue).min(1).optional(),
   body: z.string().optional(),
@@ -23,11 +24,13 @@ export const ClinicalRules = z.object({
     steady_share: share,
     rough_share: share,
     weekend: z.object({ min_misses: z.number().int().positive(), share }),
+    compare_weeks_from: z.number().int().positive(),
     findings: z.object({
       too_early: finding,
       routine_first: finding,
       steady_rough: finding,
-      steady_settling: finding,
+      steady_unsettled: finding,
+      steady_calm: finding,
       not_daily: finding,
     }),
     always: z.string(),
@@ -35,7 +38,12 @@ export const ClinicalRules = z.object({
   redFlags: z.object({
     flags: z.record(
       z.enum(FLAGS),
-      z.object({ label: z.string(), confirm: z.string(), words: z.array(z.string()).min(1) }),
+      z.object({
+        label: z.string(),
+        confirm: z.string(),
+        words: z.array(z.string()).min(1),
+        together: z.array(z.array(z.string()).min(1)).optional(),
+      }),
     ),
     rough_days_in_a_row: z.number().int().positive(),
     card: z.object({

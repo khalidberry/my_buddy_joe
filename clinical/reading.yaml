@@ -17,6 +17,9 @@ rough_share: 0.5
 # and at least this share of them fall on a Saturday or Sunday.
 weekend: { min_misses: 2, share: 0.6 }
 
+# The last 7 days are compared with the 7 before, once each has this many gut days.
+compare_weeks_from: 3
+
 findings:
   too_early:
     headline: Too soon to say. That's an answer too.
@@ -28,9 +31,15 @@ findings:
     headline: You've done your part. It's still rough.
     body: You took it {taken} of {known} days, and your gut was still rough on {rough} of {gut_known}. That isn't you slipping. It's worth telling your GI team now.
     ask: I've taken it {taken} of the last {known} days I tracked, and {rough} of {gut_known} days were still rough. Has it had long enough to work, and what would we look at next?
-  steady_settling:
-    headline: Look at you. Steady, and settling.
-    body: You took it {taken} of {known} days, and {calm} of {gut_known} gut days were good or okay. You did that.
+  # Steady, but there's a red flag, a run of rough days, or the second week
+  # was rougher than the first. Joe never congratulates anyone here.
+  steady_unsettled:
+    headline: You've been steady. Your gut hasn't.
+    body: You took it {taken} of {known} days, and {rough} of {gut_known} gut days were rough. Something in there is worth raising with your GI team.
+    ask: I've taken it {taken} of the last {known} days I tracked, and {rough} of {gut_known} gut days were rough. It's been getting rougher, or I've had a symptom that worried me. What should we do next?
+  steady_calm:
+    headline: Look at you. Steady, with more calm days than rough ones.
+    body: You took it {taken} of {known} days, and {calm} of {gut_known} gut days were good or okay. The steady part was all you.
     ask: I've taken it {taken} of the last {known} days I tracked, and {calm} of {gut_known} gut days were good or okay. What should we keep an eye on?
   not_daily:
     headline: I can't judge this one yet.

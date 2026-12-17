@@ -10,9 +10,15 @@ export type Help =
   | { kind: "words"; reply: string };
 
 /** The right help for the reason. A cue that failed or was turned down never comes back. */
-export function helpFor(reason: Reason, habit: string, plans: Plan[], rules: ClinicalRules): Help {
+export function helpFor(
+  reason: Reason,
+  habit: string,
+  plans: Plan[],
+  rules: ClinicalRules,
+  rough = false,
+): Help {
   const r = rules.missedDays.reasons[reason];
-  const { reply } = r;
+  const reply = rough ? (r.gentle ?? r.reply) : r.reply;
   switch (r.help) {
     case "cue": {
       const tried = new Set(plans.map((p) => p.cueId));

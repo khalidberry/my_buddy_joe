@@ -17,3 +17,7 @@ Short notes on choices that were not obvious, and what would change them.
 **Plain HTML controls instead of a component library.** We planned to use shadcn/ui. The screens only needed buttons, text boxes and one file picker, which browsers already make accessible. We'd add a library with the first control that needs one, such as a dialog.
 
 **The reading runs in the browser on saved data.** It's a pure function, so Joe's answer changes the moment someone taps, and goes back if the save fails. The server still checks everything before it stores it.
+
+**What an independent review changed.** A fresh AI reviewer with no stake in the code read the logic before we shipped. It found that praise could appear while someone's gut was getting worse, that a help screen could come before the care-team card, and that a failed save could hide a red flag. Each logic fix has a test, and the rules that changed are in `clinical/`.
+
+**After a failed save, Joe asks the database what's true.** Undoing on screen from memory went wrong when two saves overlapped. Red flags are the exception: one stays visible even if saving it failed.

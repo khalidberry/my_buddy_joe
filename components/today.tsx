@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { clinical } from "@/engine/clinical";
 import { nextQuestion } from "@/engine/next-question";
+import { careAlert, careKey } from "@/engine/red-flags";
 import { cueText, helpFor } from "@/engine/repair";
 import { blankDay, FLAGS, type Flag, isDaily, REASONS, type Reason } from "@/engine/types";
 import { STEP_WORDS } from "@/lib/copy";
@@ -22,7 +23,7 @@ import { useRecord, useToday } from "./use-record";
 type Aside =
   | { is: "help"; reason: Reason }
   | { is: "unsure" }
-  | { is: "flags"; picked: Flag[]; helpWith?: Reason }
+  | { is: "flags"; day: LocalDate; picked: Flag[]; helpWith?: Reason }
   | { is: "words"; day: LocalDate }
   | { is: "meal" }
   | null;
@@ -31,18 +32,21 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
   const today = useToday(serverToday);
   const { record, logDay, choose, failed } = useRecord(initial);
   const { person, days, plans } = record;
-  const [seen, setSeen] = useState<string[]>([]);
+  // Tied to the day, so nothing waved away today stays hidden tomorrow.
+  const [waved, setWaved] = useState<{ day: LocalDate; what: string }[]>([]);
+  const seen = waved.filter((w) => w.day === today).map((w) => w.what);
   const [aside, setAside] = useState<Aside>(null);
   const [said, setSaid] = useState<string | null>(null);
 
-  const now = days.find((d) => d.day === today) ?? blankDay(today);
-  const rough = now.gut === "rough" || now.flags.length > 0;
+  const find = (day: LocalDate) => days.find((d) => d.day === day) ?? blankDay(day);
+  const now = find(today);
+  const rough = now.gut === "rough" || careAlert(days, today, clinical) !== null;
   const it = person.nickname ?? "your medication";
   const q = nextQuestion(
     { days, plans, kind: person.kind, step: person.step, today, joined: person.joined, seen },
     clinical,
   );
-  const see = (what: string) => setSeen((s) => [...s, what]);
+  const see = (what: string) => setWaved((w) => [...w, { day: today, what }]);
   const say = (line: string | null) => setSaid(rough ? null : line);
   const active = plans.find((p) => p.status === "active");
   const plan = active && cueText(active.cueId, person.habit, clinical);
@@ -55,16 +59,16 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
   const answerMedication = (day: LocalDate, medication: "taken" | "missed" | "unsure") => {
     logDay({ day, medication });
     if (medication === "unsure") setAside({ is: "unsure" });
-    say(medication === "taken" ? "Five seconds. Done. That's the whole trick." : null);
+    say(medication === "taken" ? "Done. You've spent longer deciding what to watch." : null);
   };
 
   const repair = (reason: Reason, done: () => void) => (
     <Help
-      help={helpFor(reason, person.habit, plans, clinical)}
+      help={helpFor(reason, person.habit, plans, clinical, rough)}
       onAccept={(cue) => {
         choose({ cueId: cue.id, status: "active" });
         if (active) choose({ cueId: active.cueId, status: "broken" });
-        say("Good. New plan. The old one had its chance.");
+        say("New plan. The old one has been flushed.");
         done();
       }}
       onReject={(cue) => choose({ cueId: cue.id, status: "rejected" })}
@@ -84,7 +88,9 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
     key = "flags";
     body = (
       <div className="grid gap-5">
-        <p className="joe-say">Any of these today?</p>
+        <p className="joe-say">
+          {aside.day === today ? "Any of these today?" : `Any of these on ${weekday(aside.day)}?`}
+        </p>
         <fieldset className="flex flex-wrap gap-2.5">
           <legend className="sr-only">Worrying symptoms</legend>
           {FLAGS.map((f) => (
@@ -96,6 +102,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
               onClick={() =>
                 setAside({
                   is: "flags",
+                  day: aside.day,
                   helpWith: aside.helpWith,
                   picked: aside.picked.includes(f)
                     ? aside.picked.filter((x) => x !== f)
@@ -111,9 +118,10 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
           type="button"
           className="joe-press justify-self-start"
           onClick={() => {
-            logDay({ day: today, flags: aside.picked });
-            if (aside.picked.length > 0) setSeen((s) => s.filter((x) => x !== "care"));
-            setAside(aside.helpWith ? { is: "help", reason: aside.helpWith } : null);
+            logDay({ day: aside.day, flags: aside.picked });
+            // A red flag goes straight to the care card. Help with the plan can wait.
+            const calm = aside.picked.length === 0 && aside.helpWith;
+            setAside(calm ? { is: "help", reason: calm } : null);
           }}
         >
           {aside.picked.length > 0 ? "Yes, that" : "None of those"}
@@ -125,11 +133,11 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
     const { day } = aside;
     body = (
       <OwnWords
+        title={day === today ? "Go on then. How did it go?" : `How did ${weekday(day)} go?`}
         daily={isDaily(person.kind)}
         onClose={() => setAside(null)}
         onFlags={(flags) => {
-          logDay({ day: today, flags });
-          setSeen((s) => s.filter((x) => x !== "care"));
+          logDay({ day, flags: [...new Set([...find(day).flags, ...flags])] });
           setAside(null);
         }}
         onHeard={(heard, askedAboutFlags) => {
@@ -141,8 +149,8 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
           });
           setSaid(null);
           const helpWith = heard.reason ?? undefined;
-          if (heard.gut === "rough" && day === today && !askedAboutFlags) {
-            setAside({ is: "flags", picked: [], helpWith });
+          if (heard.gut === "rough" && !askedAboutFlags) {
+            setAside({ is: "flags", day, picked: find(day).flags, helpWith });
           } else if (helpWith) setAside({ is: "help", reason: helpWith });
           else setAside(heard.medication === "unsure" ? { is: "unsure" } : null);
         }}
@@ -156,7 +164,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
         onClose={() => setAside(null)}
         onSave={(meals) => {
           logDay({ day: today, meals });
-          say("On the sheet. No notes from me.");
+          say("On the sheet. Looks better than my lunch. I don't get lunch.");
           setAside(null);
         }}
       />
@@ -182,12 +190,13 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
     body = repair(aside.reason, () => setAside(null));
   } else if (q.ask === "care") {
     key = "care";
-    const alert = { flags: now.flags, roughRun: q.roughRun };
+    const { alert } = q;
+    const { flagDay } = alert;
     body = (
       <CareCard
         alert={alert}
-        onSeen={() => see("care")}
-        onMistake={alert.flags.length > 0 ? () => logDay({ day: today, flags: [] }) : undefined}
+        onSeen={() => see(careKey(alert))}
+        onMistake={flagDay ? () => logDay({ day: flagDay, flags: [] }) : undefined}
       />
     );
   } else if (q.ask === "yesterday") {
@@ -283,8 +292,12 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
           options={GUT_CHOICES}
           onChoose={(gut) => {
             logDay({ day: today, gut });
-            setSaid(gut === "good" ? "A good one. Write that down. Oh, I just did." : null);
-            if (gut === "rough") setAside({ is: "flags", picked: [] });
+            setSaid(
+              gut === "good"
+                ? "A good one. Frame it. Actually, I've written it on toilet paper, which is close."
+                : null,
+            );
+            if (gut === "rough") setAside({ is: "flags", day: today, picked: now.flags });
           }}
         />
       </div>
@@ -332,7 +345,9 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
       <div className="grid gap-5">
         <div>
           <p className="joe-say">That's today done.</p>
-          <p className="mt-2 text-lg">Now go and do literally anything else.</p>
+          <p className="mt-2 text-lg">
+            Now go and do literally anything else. I'll be here. I'm a toilet roll.
+          </p>
         </div>
         {plan && active && (
           <div className="max-w-prose border-y-2 border-dashed border-[var(--line)] py-4">
@@ -343,7 +358,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
               className="joe-link"
               onClick={() => {
                 choose({ cueId: active.cueId, status: "broken" });
-                setSeen((s) => s.filter((x) => x !== "new_plan"));
+                setWaved((w) => w.filter((x) => x.what !== "new_plan"));
               }}
             >
               This isn't working
@@ -368,7 +383,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
           {said && !rough && !aside && <p className="joe-rise mb-4 text-xl">{said}</p>}
           {failed && (
             <p className="mb-4 bg-paper p-3 text-ink">
-              That didn't save, so I put it back the way it was. Try it again.
+              That didn't save. Check your connection and tap it again.
             </p>
           )}
         </div>
@@ -396,7 +411,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
             <button
               type="button"
               className="cursor-pointer underline underline-offset-4"
-              onClick={() => setAside({ is: "flags", picked: now.flags })}
+              onClick={() => setAside({ is: "flags", day: today, picked: now.flags })}
             >
               Something's worrying me
             </button>

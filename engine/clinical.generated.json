@@ -9,6 +9,7 @@
       "min_misses": 2,
       "share": 0.6
     },
+    "compare_weeks_from": 3,
     "findings": {
       "too_early": {
         "headline": "Too soon to say. That's an answer too.",
@@ -23,9 +24,14 @@
         "body": "You took it {taken} of {known} days, and your gut was still rough on {rough} of {gut_known}. That isn't you slipping. It's worth telling your GI team now.",
         "ask": "I've taken it {taken} of the last {known} days I tracked, and {rough} of {gut_known} days were still rough. Has it had long enough to work, and what would we look at next?"
       },
-      "steady_settling": {
-        "headline": "Look at you. Steady, and settling.",
-        "body": "You took it {taken} of {known} days, and {calm} of {gut_known} gut days were good or okay. You did that.",
+      "steady_unsettled": {
+        "headline": "You've been steady. Your gut hasn't.",
+        "body": "You took it {taken} of {known} days, and {rough} of {gut_known} gut days were rough. Something in there is worth raising with your GI team.",
+        "ask": "I've taken it {taken} of the last {known} days I tracked, and {rough} of {gut_known} gut days were rough. It's been getting rougher, or I've had a symptom that worried me. What should we do next?"
+      },
+      "steady_calm": {
+        "headline": "Look at you. Steady, with more calm days than rough ones.",
+        "body": "You took it {taken} of {known} days, and {calm} of {gut_known} gut days were good or okay. The steady part was all you.",
         "ask": "I've taken it {taken} of the last {known} days I tracked, and {calm} of {gut_known} gut days were good or okay. What should we keep an eye on?"
       },
       "not_daily": {
@@ -40,17 +46,26 @@
     "flags": {
       "blood": {
         "label": "Blood",
-        "confirm": "You mentioned blood. Is that happening today?",
-        "words": ["blood", "bloody", "bleeding", "bled"]
+        "confirm": "You mentioned blood. Did you see any?",
+        "words": ["blood", "bleed", "bled"]
       },
       "fever": {
         "label": "Fever",
-        "confirm": "You mentioned a fever. Do you have one today?",
-        "words": ["fever", "feverish", "temperature", "chills"]
+        "confirm": "You mentioned a fever. Did you have one?",
+        "words": [
+          "fever",
+          "temperature",
+          "chills",
+          "shivering",
+          "temp of",
+          "temp is",
+          "temp was",
+          "high temp"
+        ]
       },
       "severe_pain": {
         "label": "Severe pain",
-        "confirm": "That sounds like a lot of pain. Is it severe today?",
+        "confirm": "That sounds like a lot of pain. Was it severe?",
         "words": [
           "severe pain",
           "worst pain",
@@ -59,6 +74,10 @@
           "excruciating",
           "can't stand up",
           "cannot stand up"
+        ],
+        "together": [
+          ["severe", "worst", "intense", "extreme", "terrible", "horrible"],
+          ["pain", "cramp", "stomach ache", "hurt"]
         ]
       }
     },
@@ -75,6 +94,7 @@
       "forgot": {
         "label": "Forgot, or fell asleep",
         "reply": "Happens to everyone with a pillow. The plan was too easy to walk past, so let's put it in the way.",
+        "gentle": "It happens. Let's make the plan harder to walk past.",
         "help": "cue",
         "cues": [
           {
@@ -83,7 +103,7 @@
           },
           {
             "id": "pillow",
-            "text": "Put it on your pillow in the morning. You can't go to bed without moving it."
+            "text": "Put it on something you can't help touching at your usual time, like your pillow or your breakfast bowl."
           },
           {
             "id": "charger",
@@ -91,13 +111,14 @@
           },
           {
             "id": "alarm",
-            "text": "Set a nightly alarm and name it something only you understand."
+            "text": "Set an alarm for your usual time and name it something only you understand."
           }
         ]
       },
       "no_privacy": {
         "label": "No privacy, or not at home",
         "reply": "Nobody wants to explain this one to a houseguest. Let's have a version of the plan that travels.",
+        "gentle": "That's a hard spot to be in. Let's have a version of the plan that travels.",
         "help": "cue",
         "cues": [
           {
@@ -110,7 +131,7 @@
           },
           {
             "id": "own_room",
-            "text": "If the bathroom is shared, keep it in the room you sleep in and do it there at lights out."
+            "text": "If the bathroom is shared, keep it in the room you sleep in, so your usual time never depends on a free bathroom."
           }
         ]
       },
@@ -135,6 +156,7 @@
       "other": {
         "label": "Something else",
         "reply": "Go on. I've heard worse.",
+        "gentle": "Go on. I'm listening.",
         "help": "words"
       }
     }
@@ -177,7 +199,26 @@
     "never_say": [
       {
         "why": "verdict on the medication",
-        "words": ["is working", "isn't working", "not working", "is effective", "ineffective"]
+        "words": [
+          "is working",
+          "isn't working",
+          "not working",
+          "is effective",
+          "ineffective",
+          "doesn't work",
+          "does not work",
+          "didn't work",
+          "it works",
+          "works for you",
+          "stopped working",
+          "been working",
+          "started working",
+          "helping you",
+          "is helping",
+          "isn't helping",
+          "not helping",
+          "doing its job"
+        ]
       },
       {
         "why": "dose or timing advice",

@@ -64,7 +64,8 @@ export function Roll({ initial, serverToday }: { initial: Record; serverToday: L
   );
   const c = reading.counts;
   const smile = {
-    steady_settling: 1,
+    steady_calm: 1,
+    steady_unsettled: 0.3,
     steady_rough: 0.3,
     routine_first: 0.35,
     too_early: 0.45,
@@ -131,7 +132,7 @@ export function Roll({ initial, serverToday }: { initial: Record; serverToday: L
           </p>
           {failed && (
             <p className="bg-paper px-6 pb-4 font-bold">
-              That didn't save, so I put it back the way it was. Try it again.
+              That didn't save. Check your connection and tap it again.
             </p>
           )}
           <ol>

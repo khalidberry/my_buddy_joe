@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
-import { type Listened, listen } from "@/ai/actions";
+import { useRef, useState } from "react";
+import { listen } from "@/ai/actions";
 import type { Heard } from "@/ai/jobs";
 import { clinical } from "@/engine/clinical";
+import { flagsMentioned, mentionsStopping } from "@/engine/red-flags";
 import type { Flag } from "@/engine/types";
 import { AskSomeone } from "./ask-someone";
 
@@ -18,20 +19,23 @@ const HEARD = {
 type Stage =
   | { at: "writing"; trouble?: string }
   | { at: "reading" }
-  | { at: "flags"; left: Flag[]; yes: Flag[]; rest: Listened }
-  | { at: "stopping"; rest: Listened }
+  | { at: "flags"; left: Flag[]; yes: Flag[] }
+  | { at: "stopping" }
   | { at: "check"; heard: Heard };
 
 /**
- * Someone tells Joe about a day in their own words. He checks anything worrying
- * first, then says back what he heard. Nothing is saved until they agree.
+ * Someone tells Joe about a day in their own words. Rules look for anything
+ * worrying first, here in the browser, so that works even if the AI doesn't.
+ * Then Joe says back what he heard. Nothing is saved until they agree.
  */
 export function OwnWords({
+  title,
   daily,
   onFlags,
   onHeard,
   onClose,
 }: {
+  title: string;
   daily: boolean;
   onFlags: (flags: Flag[]) => void;
   onHeard: (heard: Heard, askedAboutFlags: boolean) => void;
@@ -40,33 +44,29 @@ export function OwnWords({
   const [text, setText] = useState("");
   const [asked, setAsked] = useState(false);
   const [stage, setStage] = useState<Stage>({ at: "writing" });
+  const sorting = useRef<Promise<Heard | null>>(Promise.resolve(null));
 
-  const afterFlags = (rest: Listened) => {
-    if (rest.stopping) return setStage({ at: "stopping", rest });
-    afterStopping(rest);
+  const send = () => {
+    sorting.current = listen(text).catch(() => null);
+    const flags = flagsMentioned(text, clinical);
+    setAsked(flags.length > 0);
+    if (flags.length > 0) setStage({ at: "flags", left: flags, yes: [] });
+    else afterFlags();
   };
-  const afterStopping = ({ heard }: Listened) => {
-    const usable = heard && {
-      ...heard,
-      medication: daily ? heard.medication : null,
-      reason: daily ? heard.reason : null,
-    };
-    if (usable && (usable.medication || usable.gut)) setStage({ at: "check", heard: usable });
-    else
-      setStage({ at: "writing", trouble: "I didn't catch how the day went. Tapping works too." });
+  const afterFlags = () => {
+    if (mentionsStopping(text, clinical)) setStage({ at: "stopping" });
+    else sayBack();
   };
-
-  const send = async () => {
+  const sayBack = async () => {
     setStage({ at: "reading" });
-    try {
-      const rest = await listen(text);
-      if (rest.flags.length > 0) {
-        setAsked(true);
-        setStage({ at: "flags", left: rest.flags, yes: [], rest });
-      } else afterFlags(rest);
-    } catch {
-      setStage({ at: "writing", trouble: "I couldn't read that just now. Tapping still works." });
-    }
+    const sorted = await sorting.current;
+    const heard = sorted && {
+      gut: sorted.gut,
+      medication: daily ? sorted.medication : null,
+      reason: daily ? sorted.reason : null,
+    };
+    if (heard?.medication || heard?.gut) setStage({ at: "check", heard });
+    else setStage({ at: "writing", trouble: "I didn't quite catch that. Tapping works too." });
   };
 
   if (stage.at === "flags") {
@@ -76,7 +76,7 @@ export function OwnWords({
       if (left.length > 0) return setStage({ ...stage, left, yes: found });
       // Anything worrying goes straight to the care-team card.
       if (found.length > 0) return onFlags(found);
-      afterFlags(stage.rest);
+      afterFlags();
     };
     return (
       <div className="grid gap-5">
@@ -99,15 +99,7 @@ export function OwnWords({
       <div className="grid gap-5">
         <p className="joe-say">{clinical.wording.stopping.reply}</p>
         <AskSomeone who={who} text={question} />
-        <button
-          type="button"
-          className="joe-press justify-self-start"
-          onClick={() =>
-            stage.rest.heard?.medication || stage.rest.heard?.gut
-              ? afterStopping(stage.rest)
-              : onClose()
-          }
-        >
+        <button type="button" className="joe-press justify-self-start" onClick={onClose}>
           Okay
         </button>
       </div>
@@ -146,7 +138,7 @@ export function OwnWords({
       }}
     >
       <label className="joe-say" htmlFor="words">
-        Go on then. How did it go?
+        {title}
       </label>
       <textarea
         id="words"

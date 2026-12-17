@@ -7,13 +7,19 @@ cases:
   - { name: A brand new person,                         medication: "..............", gut: "..............", finding: too_early, stage: too_early }
   - { name: Three remembered days are not a hint,       medication: "...........TMT", gut: "...........GRO", finding: too_early, stage: too_early }
   - { name: Four known days are still too early,        medication: "..........TTTT", gut: "..........GGGG", finding: too_early, stage: too_early }
-  - { name: Five known days allow a hint,               medication: ".........TTTTT", gut: ".........GGOGG", finding: steady_settling, stage: early_hint }
+  - { name: Five known days allow a hint,               medication: ".........TTTTT", gut: ".........GGOGG", finding: steady_calm, stage: early_hint }
   - { name: Not sure is never a miss,                   medication: ".........TTTT?", gut: ".........GGOGG", finding: too_early, stage: too_early }
   - { name: Steady and still rough,                     medication: "TTTTTTTMTTTTTT", gut: "RRORRGRRRORRGR", finding: steady_rough, stage: pattern }
-  - { name: Steady and settling,                        medication: "TTTTTTTMTTTTTT", gut: "RROOGGOGGOGGGG", finding: steady_settling, stage: pattern }
+  - { name: Steady and mostly calm,                        medication: "TTTTTTTMTTTTTT", gut: "RROOGGOGGOGGGG", finding: steady_calm, stage: pattern }
   - { name: Misses that fall on weekends,               medication: "TTTTTMMTTTTTMM", gut: "GOOGORRGOOGORR", finding: routine_first, stage: pattern, weekend: true }
   - { name: Misses scattered through the week,          medication: "TMTTMTTTMTTTMT", gut: "GOOGORRGOOGORR", finding: routine_first, stage: pattern, weekend: false }
-  - { name: Exactly four in five is steady,             medication: "....TTTTMTTTTM", gut: "....GGGGOGGGGG", finding: steady_settling, stage: early_hint }
+  - { name: Exactly four in five is steady,             medication: "....TTTTMTTTTM", gut: "....GGGGOGGGGG", finding: steady_calm, stage: early_hint }
   - { name: Just under four in five is not,             medication: ".....TTMTTTTMT", gut: ".....GGGGGGGGG", finding: routine_first, stage: early_hint }
   - { name: Steady but we never asked about the gut,    medication: "TTTTTTTTTTTTTT", gut: "............GG", finding: too_early, stage: pattern }
   - { name: An infusion is never judged,                kind: infusion, medication: "..............", gut: "RRORRGRRRORRGR", finding: not_daily, stage: too_early }
+  - { name: Exactly half rough is still rough,          medication: "TTTTTTTTTTTTTT", gut: "RGRGRGRGRGRGRG", finding: steady_rough, stage: pattern }
+  - { name: Just under half rough is not,               medication: "TTTTTTTTTTTTTT", gut: "RGRGRGRGRGRGGG", finding: steady_calm, stage: pattern }
+  - { name: Good days that turn rough get no praise,    medication: "TTTTTTTTTTTTTT", gut: "GGGGGGGGGGRRRR", finding: steady_unsettled, stage: pattern }
+  - { name: A rougher second week gets no praise,       medication: "TTTTTTTTTTTTTT", gut: "GGGGGGGRGRGRGG", finding: steady_unsettled, stage: pattern }
+  - { name: Few gut days are only a hint,               medication: "TTTTTTTTTTTTTT", gut: ".........GGOGG", finding: steady_calm, stage: early_hint }
+  - { name: Two weekend misses aren't a habit yet,      medication: "...........TMM", gut: "...........GGG", finding: too_early, stage: too_early, weekend: false }

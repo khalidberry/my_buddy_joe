@@ -35,6 +35,7 @@ export function Meet({ today }: { today: LocalDate }) {
   const it = nickname.trim() || "your medication";
   const missed = recall.some((d) => d.medication === "missed");
   const rough = screen !== "name" && recall.filter((d) => d.gut === "rough").length >= 2;
+  const anyRough = recall.some((d) => d.gut === "rough");
   const go = (next: Screen) => setTrail((t) => [...t, next]);
   const back = () => {
     if (screen === "recall" && at > 0) setAt(at - 1);
@@ -181,7 +182,7 @@ export function Meet({ today }: { today: LocalDate }) {
               <div>
                 <p className="joe-say">What do you do every day, even on the bad ones?</p>
                 <p className="mt-2 text-[var(--quiet)]">
-                  We'll hang {it} on it. Remembering one thing is easier than two.
+                  Pick one that's already near the time you take {it}. I'll hang one on the other.
                 </p>
               </div>
               <Choices
@@ -256,7 +257,7 @@ export function Meet({ today }: { today: LocalDate }) {
 
           {screen === "help" && reason && (
             <Help
-              help={helpFor(reason, habit, plans, clinical)}
+              help={helpFor(reason, habit, plans, clinical, anyRough)}
               onAccept={(cue) => {
                 setPlans([...plans, { cueId: cue.id, status: "active" }]);
                 go("line");

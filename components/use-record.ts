@@ -1,7 +1,7 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { blankDay } from "@/engine/types";
+import { blankDay, type Day, type Flag } from "@/engine/types";
 import { choosePlan, type DayPatch, loadRecord, type PlanChoice, saveDay } from "@/lib/actions";
 import { type LocalDate, localDate } from "@/lib/dates";
 import type { Record } from "@/lib/record";
@@ -9,11 +9,14 @@ import type { Record } from "@/lib/record";
 const KEY = ["record"];
 
 /**
- * The record, changed on screen the moment someone taps and put back if saving
- * fails. The logic is pure, so Joe's reading updates in the same instant.
+ * The record, changed on screen the moment someone taps. The logic is pure, so
+ * Joe's reading updates in the same instant. If a save fails we ask the database
+ * what's true, rather than guess. A red flag stays on screen even if saving it failed.
  */
 export function useRecord(initial: Record) {
   const cache = useQueryClient();
+  const [failed, setFailed] = useState(false);
+  const [unsavedFlags, setUnsavedFlags] = useState<{ [day: LocalDate]: Flag[] }>({});
   const { data } = useQuery({
     queryKey: KEY,
     queryFn: async () => (await loadRecord()) ?? initial,
@@ -21,53 +24,68 @@ export function useRecord(initial: Record) {
     staleTime: Number.POSITIVE_INFINITY,
   });
 
-  const optimistic = (change: (r: Record) => Record) => async () => {
+  const show = async (change: (r: Record) => Record) => {
+    if (cache.isMutating() === 1) setFailed(false);
     await cache.cancelQueries({ queryKey: KEY });
-    const before = cache.getQueryData<Record>(KEY) ?? initial;
-    cache.setQueryData<Record>(KEY, change(before));
-    return before;
+    cache.setQueryData<Record>(KEY, (r) => change(r ?? initial));
   };
-  const undo = (_error: unknown, _input: unknown, before: Record | undefined) =>
-    cache.setQueryData(KEY, before);
+  // Wait for the last save to finish, so a refetch can't hide one still on its way.
+  const settle = () => {
+    if (cache.isMutating() === 1) cache.invalidateQueries({ queryKey: KEY });
+  };
 
   const day = useMutation({
     mutationFn: saveDay,
-    onMutate: (patch: DayPatch) =>
-      optimistic((r) => {
-        const old = r.days.find((d) => d.day === patch.day) ?? blankDay(patch.day);
-        const now = localDate(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone);
-        const next = { ...old, ...patch, recalled: patch.day < now };
-        if (next.medication !== "missed") next.reason = null;
-        const rest = r.days.filter((d) => d.day !== patch.day);
-        return { ...r, days: [...rest, next].sort((a, b) => a.day.localeCompare(b.day)) };
-      })(),
-    onError: undo,
+    retry: 1,
+    onMutate: (patch: DayPatch) => show((r) => ({ ...r, days: change(r.days, patch) })),
+    onError: (_, patch) => {
+      setFailed(true);
+      const { flags } = patch;
+      if (flags?.length) setUnsavedFlags((u) => ({ ...u, [patch.day]: flags }));
+    },
+    onSuccess: (_, patch) => {
+      if (patch.flags) setUnsavedFlags(({ [patch.day]: _saved, ...rest }) => rest);
+    },
+    onSettled: settle,
   });
 
   const plan = useMutation({
     mutationFn: choosePlan,
     onMutate: (choice: PlanChoice) =>
-      optimistic((r) => ({
+      show((r) => ({
         ...r,
         plans: [...r.plans.filter((p) => p.cueId !== choice.cueId), choice],
-      }))(),
-    onError: undo,
+      })),
+    onError: () => setFailed(true),
+    onSettled: settle,
   });
 
-  return {
-    record: data,
-    logDay: day.mutate,
-    choose: plan.mutate,
-    failed: day.isError || plan.isError,
-  };
+  const days = Object.entries(unsavedFlags).reduce(
+    (all, [d, flags]) => change(all, { day: d, flags }),
+    data.days,
+  );
+  return { record: { ...data, days }, logDay: day.mutate, choose: plan.mutate, failed };
 }
+
+/** The same rules the server applies when it saves a day. */
+function change(days: Day[], patch: DayPatch): Day[] {
+  const next = { ...(days.find((d) => d.day === patch.day) ?? blankDay(patch.day)), ...patch };
+  if (next.medication !== "missed") next.reason = null;
+  if (patch.medication !== undefined || patch.gut !== undefined) {
+    next.recalled = patch.day < localDate(new Date(), zone());
+  }
+  return [...days.filter((d) => d.day !== patch.day), next].sort((a, b) =>
+    a.day.localeCompare(b.day),
+  );
+}
+
+const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /** Today's date where the person is. Rolls over if the app is left open past midnight. */
 export function useToday(initial: LocalDate): LocalDate {
   const [day, setDay] = useState(initial);
   useEffect(() => {
-    const check = () =>
-      setDay(localDate(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone));
+    const check = () => setDay(localDate(new Date(), zone()));
     check();
     const timer = setInterval(check, 60_000);
     document.addEventListener("visibilitychange", check);

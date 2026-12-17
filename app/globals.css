@@ -56,7 +56,6 @@
 [data-light] {
   background-color: var(--wall);
   color: var(--say);
-  transition: background-color 600ms ease-out;
 }
 body {
   font-family: var(--font-atkinson), sans-serif;

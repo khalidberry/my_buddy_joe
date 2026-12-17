@@ -61,7 +61,7 @@ export default async function PromisePage() {
               </p>
               <p className="my-2">or</p>
               <p className="font-joe text-xl leading-snug">
-                “13 of 14 days, and your gut is settling. You did that.”
+                “13 of 14 days, and most of them calm. The steady part was you.”
               </p>
               <p className="mt-4">Either way, you'll know more than you do tonight.</p>
             </section>

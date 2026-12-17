@@ -57,12 +57,14 @@ async function row(patch: DayPatch) {
   // A reason only makes sense for a miss, so changing the answer clears it.
   const reason =
     rest.medication !== undefined && rest.medication !== "missed" ? { reason: null } : {};
+  // Adding a reason or a meal later doesn't make the day itself a memory.
+  const answered = rest.medication !== undefined || rest.gut !== undefined;
   return {
     ...rest,
     ...reason,
+    ...(answered ? { recalled: patch.day < now } : {}),
     ...(stepDone === undefined ? {} : { step_done: stepDone }),
     updated_at: new Date().toISOString(),
-    recalled: patch.day < now,
   };
 }
 

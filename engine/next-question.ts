@@ -1,11 +1,11 @@
 import { addDays, isWeekend, type LocalDate } from "@/lib/dates";
 import type { ClinicalRules } from "./clinical";
 import { read } from "./reading";
-import { careAlert } from "./red-flags";
+import { type CareAlert, careAlert, careKey } from "./red-flags";
 import { blankDay, type Day, isDaily, type Kind, type Plan, type Step } from "./types";
 
 export type Question =
-  | { ask: "care"; flags: string[]; roughRun: number }
+  | { ask: "care"; alert: CareAlert }
   | { ask: "yesterday"; day: LocalDate }
   | { ask: "reason"; day: LocalDate }
   | { ask: "medication"; day: LocalDate; slippery: boolean }
@@ -35,7 +35,7 @@ export function nextQuestion(state: State, rules: ClinicalRules): Question {
   const daily = isDaily(kind);
 
   const alert = careAlert(days, today, rules);
-  if (alert && !seen.includes("care")) return { ask: "care", ...alert };
+  if (alert && !seen.includes(careKey(alert))) return { ask: "care", alert };
 
   const unanswered = daily ? before.medication === null : before.gut === null;
   if (unanswered && joined <= yesterday && !seen.includes("yesterday")) {

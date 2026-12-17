@@ -1,19 +1,24 @@
 review: { version: 1, status: draft, reviewer: null, approved_on: null, fingerprint: null }
 
-# Any one of these shows the care-team card straight away.
+# Any one of these, today or yesterday, shows the care-team card.
+#   words     any word that starts this way makes Joe ask
+#   together  so does one from each list, like "pain is severe"
 flags:
   blood:
     label: Blood
-    confirm: You mentioned blood. Is that happening today?
-    words: [blood, bloody, bleeding, bled]
+    confirm: You mentioned blood. Did you see any?
+    words: [blood, bleed, bled]
   fever:
     label: Fever
-    confirm: You mentioned a fever. Do you have one today?
-    words: [fever, feverish, temperature, chills]
+    confirm: You mentioned a fever. Did you have one?
+    words: [fever, temperature, chills, shivering, temp of, temp is, temp was, high temp]
   severe_pain:
     label: Severe pain
-    confirm: That sounds like a lot of pain. Is it severe today?
+    confirm: That sounds like a lot of pain. Was it severe?
     words: [severe pain, worst pain, unbearable, agony, excruciating, can't stand up, cannot stand up]
+    together:
+      - [severe, worst, intense, extreme, terrible, horrible]
+      - [pain, cramp, stomach ache, hurt]
 
 # This many rough gut days in a row also shows the card.
 rough_days_in_a_row: 3

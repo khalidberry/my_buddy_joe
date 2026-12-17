@@ -3,7 +3,7 @@ review: { version: 1, status: draft, reviewer: null, approved_on: null, fingerpr
 # If AI-written text contains any of these, it is thrown away and Joe's
 # written line is used instead. Matching ignores upper and lower case.
 never_say:
-  - { why: verdict on the medication, words: ["is working", "isn't working", "not working", "is effective", "ineffective"] }
+  - { why: verdict on the medication, words: ["is working", "isn't working", "not working", "is effective", "ineffective", "doesn't work", "does not work", "didn't work", "it works", "works for you", "stopped working", "been working", "started working", "helping you", "is helping", "isn't helping", "not helping", "doing its job"] }
   - { why: dose or timing advice, words: ["double dose", "extra dose", "skip a dose", "dose", "mg", "take it at", "with food", "on an empty stomach"] }
   - { why: diagnosis, words: ["you have a flare", "you are flaring", "you're flaring", "remission", "infection"] }
   - { why: promises, words: ["will get better", "guarantee", "cure", "heal you", "i promise"] }

@@ -1,5 +1,6 @@
-import { isWeekend, type LocalDate, lastDays } from "@/lib/dates";
+import { addDays, isWeekend, type LocalDate, lastDays } from "@/lib/dates";
 import { type ClinicalRules, fill } from "./clinical";
+import { careAlert } from "./red-flags";
 import { type Day, isDaily, type Kind } from "./types";
 
 export type Stage = "too_early" | "early_hint" | "pattern";
@@ -52,12 +53,15 @@ export function read(days: Day[], today: LocalDate, kind: Kind, rules: ClinicalR
     recalled: recent.filter((d) => d.recalled).length,
   };
 
-  const stage: Stage =
-    known >= r.pattern_from ? "pattern" : known >= r.early_hint_from ? "early_hint" : "too_early";
+  const stageFor = (n: number): Stage =>
+    n >= r.pattern_from ? "pattern" : n >= r.early_hint_from ? "early_hint" : "too_early";
+  let stage = stageFor(known);
 
   const weekendMisses = misses.filter((d) => isWeekend(d.day)).length;
   const weekend =
-    misses.length >= r.weekend.min_misses && weekendMisses / misses.length >= r.weekend.share
+    stage === "pattern" &&
+    misses.length >= r.weekend.min_misses &&
+    weekendMisses / misses.length >= r.weekend.share
       ? { misses: weekendMisses, of: misses.length }
       : null;
 
@@ -77,7 +81,10 @@ export function read(days: Day[], today: LocalDate, kind: Kind, rules: ClinicalR
     needs = "gut";
     needed = r.early_hint_from - gutKnown;
   } else {
-    finding = rough / gutKnown >= r.rough_share ? "steady_rough" : "steady_settling";
+    // This says something about the gut too, so it's only as sure as the thinner record.
+    stage = stageFor(Math.min(known, gutKnown));
+    if (rough / gutKnown >= r.rough_share) finding = "steady_rough";
+    else finding = unsettled(recent, today, rules) ? "steady_unsettled" : "steady_calm";
   }
 
   const words = r.findings[finding];
@@ -94,4 +101,16 @@ export function read(days: Day[], today: LocalDate, kind: Kind, rules: ClinicalR
     body: fill(words.body, facts),
     ask: canAsk && words.ask ? fill(words.ask, facts) : null,
   };
+}
+
+/** A red flag, a run of rough days, or a rougher second week. None of these get praise. */
+function unsettled(recent: Day[], today: LocalDate, rules: ClinicalRules): boolean {
+  if (recent.some((d) => d.flags.length > 0) || careAlert(recent, today, rules)) return true;
+  const told = recent.filter((d) => d.gut !== null);
+  const weekAgo = addDays(today, -7);
+  const before = told.filter((d) => d.day <= weekAgo);
+  const lately = told.filter((d) => d.day > weekAgo);
+  if (Math.min(before.length, lately.length) < rules.reading.compare_weeks_from) return false;
+  const share = (ds: Day[]) => ds.filter((d) => d.gut === "rough").length / ds.length;
+  return share(lately) > share(before);
 }

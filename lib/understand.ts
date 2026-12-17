@@ -12,6 +12,8 @@ export function plainReflection(person: Person, days: Day[]): string {
     parts.push(
       "You're between doses a lot of the time, and nobody asks how those days go. I will.",
     );
+  } else if (missed.length === 0 && !days.some((d) => d.medication === "taken")) {
+    parts.push("You told me what you know and didn't guess the rest. That's exactly what I need.");
   } else if (missed.length === 0) {
     parts.push(`You're already showing up for ${it}. Nobody sees that work, so I'm saying it.`);
   } else {
