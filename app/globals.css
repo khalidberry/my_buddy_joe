@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --font-joe: var(--font-bricolage);
+  --font-sans: var(--font-atkinson);
+
+  --color-night: #2b2a4c;
+  --color-dusk: #3d3a63;
+  --color-lamp: #f6c667;
+  --color-paper: #fff7ea;
+  --color-wood: #8a573d;
+  --color-taken: #2f7d6b;
+  --color-blanket: #b8604b;
+  --color-ink: #2a1f2d;
+}
+
+/* The room's light. Everything on screen reads from these, so evening,
+   morning and a rough day are one switch rather than three designs. */
+:root {
+  --wall: #2b2a4c;
+  --wall-lit: #4a4068;
+  --table: #8a573d;
+  --table-edge: #a66c4c;
+  --say: #fff3dc;
+  --quiet: #c9c2dd;
+  --line: #6d6793;
+  --press: #f6c667;
+  --press-ink: #2a1f2d;
+}
+[data-light="morning"] {
+  --wall: #f3b98a;
+  --wall-lit: #f9d3a6;
+  --table: #a9623d;
+  --table-edge: #c47a4f;
+  --say: #35202a;
+  --quiet: #5f3a35;
+  --line: #a8694e;
+  --press: #2b2a4c;
+  --press-ink: #fff3dc;
+}
+[data-light="rough"] {
+  --wall: #303c49;
+  --wall-lit: #3b4856;
+  --table: #5d4336;
+  --table-edge: #6f5143;
+  --say: #f1e8da;
+  --quiet: #b9c3cc;
+  --line: #5f6e7c;
+  --press: #d9b98a;
+  --press-ink: #2a1f2d;
+}
+
+body {
+  background: var(--wall);
+  color: var(--say);
+  font-family: var(--font-atkinson), sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+:focus-visible {
+  outline: 3px solid var(--press);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
