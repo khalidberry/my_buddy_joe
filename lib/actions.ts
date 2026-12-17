@@ -1,8 +1,10 @@
 "use server";
 import { auth } from "@clerk/nextjs/server";
 import { z } from "zod";
+import { reflect, withNickname } from "@/ai/jobs";
+import { run } from "@/ai/run";
 import { clinical } from "@/engine/clinical";
-import { FLAGS, GUT, KINDS, MEDICATION, REASONS, STEPS } from "@/engine/types";
+import { FLAGS, GUT, isDaily, KINDS, MEDICATION, REASONS, STEPS } from "@/engine/types";
 import { addDays } from "./dates";
 import { getRecord, today } from "./record";
 import { db } from "./supabase";
@@ -65,6 +67,7 @@ async function row(patch: DayPatch) {
 }
 
 export async function meet(input: Meeting): Promise<void> {
+  const { userId } = await auth.protect();
   const m = Meeting.parse(input);
   const c = await client();
   const person = await c.from("people").upsert({
@@ -82,6 +85,18 @@ export async function meet(input: Meeting): Promise<void> {
     if (saved.error) throw new Error(saved.error.message);
   }
   for (const plan of m.plans) await choosePlan(plan);
+
+  // Joe's own words about them. If this fails, the promise page uses the written version.
+  const told = m.days.map(({ medication = null, gut = null, reason = null }) => ({
+    medication,
+    gut,
+    reason,
+  }));
+  const said = isDaily(m.kind) && told.length > 0 ? await run(reflect(m.habit, told)) : null;
+  if (said) {
+    const reflection = withNickname(said.text, m.nickname || null);
+    await c.from("people").update({ reflection }).eq("user_id", userId);
+  }
 }
 
 export async function saveDay(input: DayPatch): Promise<void> {

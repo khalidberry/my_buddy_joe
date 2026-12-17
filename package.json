@@ -12,7 +12,8 @@
     "test": "bun test",
     "check": "bun run typecheck && bun run lint && bun run test",
     "clinical": "bun scripts/clinical.ts",
-    "test:access": "bun scripts/access-test.ts"
+    "test:access": "bun scripts/access-test.ts",
+    "eval": "bun scripts/eval.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

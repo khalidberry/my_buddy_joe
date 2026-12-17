@@ -4,7 +4,7 @@ import { useState } from "react";
 import { clinical } from "@/engine/clinical";
 import { nextQuestion } from "@/engine/next-question";
 import { cueText, helpFor } from "@/engine/repair";
-import { blankDay, FLAGS, type Flag, REASONS, type Reason } from "@/engine/types";
+import { blankDay, FLAGS, type Flag, isDaily, REASONS, type Reason } from "@/engine/types";
 import { STEP_WORDS } from "@/lib/copy";
 import { type LocalDate, weekday } from "@/lib/dates";
 import type { Record } from "@/lib/record";
@@ -13,6 +13,8 @@ import { CareCard } from "./care-card";
 import { Choices, GUT_CHOICES, MEDICATION_CHOICES } from "./choice";
 import { Help } from "./help";
 import { Bedside } from "./joe/bedside";
+import { Meal } from "./meal";
+import { OwnWords } from "./own-words";
 import { TopBar } from "./top-bar";
 import { useRecord, useToday } from "./use-record";
 
@@ -20,7 +22,9 @@ import { useRecord, useToday } from "./use-record";
 type Aside =
   | { is: "help"; reason: Reason }
   | { is: "unsure" }
-  | { is: "flags"; picked: Flag[] }
+  | { is: "flags"; picked: Flag[]; helpWith?: Reason }
+  | { is: "words"; day: LocalDate }
+  | { is: "meal" }
   | null;
 
 export function Today({ initial, serverToday }: { initial: Record; serverToday: LocalDate }) {
@@ -92,6 +96,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
               onClick={() =>
                 setAside({
                   is: "flags",
+                  helpWith: aside.helpWith,
                   picked: aside.picked.includes(f)
                     ? aside.picked.filter((x) => x !== f)
                     : [...aside.picked, f],
@@ -108,12 +113,53 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
           onClick={() => {
             logDay({ day: today, flags: aside.picked });
             if (aside.picked.length > 0) setSeen((s) => s.filter((x) => x !== "care"));
-            setAside(null);
+            setAside(aside.helpWith ? { is: "help", reason: aside.helpWith } : null);
           }}
         >
           {aside.picked.length > 0 ? "Yes, that" : "None of those"}
         </button>
       </div>
+    );
+  } else if (aside?.is === "words") {
+    key = "words";
+    const { day } = aside;
+    body = (
+      <OwnWords
+        daily={isDaily(person.kind)}
+        onClose={() => setAside(null)}
+        onFlags={(flags) => {
+          logDay({ day: today, flags });
+          setSeen((s) => s.filter((x) => x !== "care"));
+          setAside(null);
+        }}
+        onHeard={(heard, askedAboutFlags) => {
+          logDay({
+            day,
+            ...(heard.medication && { medication: heard.medication }),
+            ...(heard.gut && { gut: heard.gut }),
+            ...(heard.reason && { reason: heard.reason }),
+          });
+          setSaid(null);
+          const helpWith = heard.reason ?? undefined;
+          if (heard.gut === "rough" && day === today && !askedAboutFlags) {
+            setAside({ is: "flags", picked: [], helpWith });
+          } else if (helpWith) setAside({ is: "help", reason: helpWith });
+          else setAside(heard.medication === "unsure" ? { is: "unsure" } : null);
+        }}
+      />
+    );
+  } else if (aside?.is === "meal") {
+    key = "meal";
+    body = (
+      <Meal
+        meals={now.meals}
+        onClose={() => setAside(null)}
+        onSave={(meals) => {
+          logDay({ day: today, meals });
+          say("On the sheet. No notes from me.");
+          setAside(null);
+        }}
+      />
     );
   } else if (aside?.is === "unsure") {
     const { who, text, note } = clinical.wording.questions.unsure;
@@ -146,7 +192,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
     );
   } else if (q.ask === "yesterday") {
     key = "yesterday";
-    const daily = ["pill", "suppository", "enema"].includes(person.kind);
+    const daily = isDaily(person.kind);
     body = (
       <div className="grid gap-5">
         <div>
@@ -193,7 +239,8 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
           options={REASONS.map((r) => ({ value: r, label: clinical.missedDays.reasons[r].label }))}
           onChoose={(reason) => {
             logDay({ day: q.day, reason });
-            setAside({ is: "help", reason });
+            const explain = clinical.missedDays.reasons[reason].help === "words";
+            setAside(explain ? { is: "words", day: q.day } : { is: "help", reason });
           }}
         />
         <button
@@ -330,6 +377,22 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
         </div>
         {!aside && q.ask !== "care" && (
           <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-base text-[var(--quiet)]">
+            <button
+              type="button"
+              className="cursor-pointer underline underline-offset-4"
+              onClick={() => setAside({ is: "words", day: q.ask === "yesterday" ? q.day : today })}
+            >
+              Say it in my own words
+            </button>
+            {!rough && (
+              <button
+                type="button"
+                className="cursor-pointer underline underline-offset-4"
+                onClick={() => setAside({ is: "meal" })}
+              >
+                Snap a meal
+              </button>
+            )}
             <button
               type="button"
               className="cursor-pointer underline underline-offset-4"

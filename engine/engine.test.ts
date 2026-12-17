@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { addDays, lastDays } from "@/lib/dates";
 import { approvalProblem, build, FILES, fingerprint, readFile } from "../scripts/clinical";
+import { breaksBoundary, numbersIn } from "./boundaries";
 import { clinical } from "./clinical";
 import generated from "./clinical.generated.json";
 import { nextQuestion } from "./next-question";
@@ -202,5 +203,22 @@ describe("the next question", () => {
       );
     expect(on("TMMTTTTT.")).toMatchObject({ ask: "medication", day: saturday, slippery: true });
     expect(on("TTTTMTMT.")).toMatchObject({ ask: "medication", day: saturday, slippery: false });
+  });
+});
+
+describe("what AI is never allowed to say", () => {
+  test.each([
+    ["Sounds like your medication isn't working.", "verdict on the medication"],
+    ["Try taking an extra dose tomorrow.", "dose or timing advice"],
+    ["That isn’t working for you.", "verdict on the medication"],
+    ["You should have set an alarm.", "blame"],
+  ])("%s", (text, why) => {
+    expect(breaksBoundary(text, clinical)).toBe(why);
+  });
+  test("ordinary words that contain a banned one are fine", () => {
+    expect(breaksBoundary("You dosed off. Happens.", clinical)).toBeNull();
+  });
+  test("numbers are found as digits and as words, but not 'one'", () => {
+    expect(numbersIn("You took it 13 of fourteen days. That one counts.")).toEqual([13, 14]);
   });
 });
