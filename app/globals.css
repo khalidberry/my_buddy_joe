@@ -157,27 +157,31 @@ body {
   .joe-write::placeholder {
     color: #7a6a62;
   }
+  /* Quieter than Joe's question. The ringed icon is what says "tap me". */
   .joe-tool {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
-    min-height: 3.25rem;
-    padding: 0.6rem 1rem;
-    border-radius: 4px;
-    background: var(--color-paper);
-    color: var(--color-ink);
-    font-size: 1.0625rem;
-    font-weight: 700;
-    line-height: 1.2;
+    gap: 0.7rem;
+    min-height: 3rem;
     text-align: left;
     cursor: pointer;
-    transition: transform 120ms ease-out;
   }
-  .joe-tool:hover {
-    transform: translateY(-2px);
+  .joe-tool span {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    transition:
+      background-color 140ms ease-out,
+      color 140ms ease-out;
   }
-  .joe-tool:active {
-    transform: translateY(1px);
+  .joe-tool:hover span,
+  .joe-tool:active span {
+    background: var(--press);
+    border-color: var(--press);
+    color: var(--press-ink);
   }
   /* Joe is hearing someone, which must never look like Joe is busy. */
   .joe-hearing {

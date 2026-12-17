@@ -136,6 +136,7 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
       <OwnWords
         title={day === today ? "Go on then. How did it go?" : `How did ${weekday(day)} go?`}
         daily={isDaily(person.kind)}
+        known={find(day)}
         onClose={() => setAside(null)}
         onFlags={(flags) => {
           logDay({ day, flags: [...new Set([...find(day).flags, ...flags])] });
@@ -147,6 +148,9 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
             ...(heard.medication && { medication: heard.medication }),
             ...(heard.gut && { gut: heard.gut }),
             ...(heard.reason && { reason: heard.reason }),
+            ...(heard.foods.length > 0 && {
+              meals: [...new Set([...find(day).meals, ...heard.foods])].slice(0, 20),
+            }),
           });
           setSaid(null);
           const helpWith = heard.reason ?? undefined;
@@ -386,18 +390,25 @@ export function Today({ initial, serverToday }: { initial: Record; serverToday: 
           {body}
         </div>
         {!aside && q.ask !== "care" && (
-          <section className="mt-9 grid gap-2.5 sm:grid-cols-2" aria-label="More ways to tell Joe">
+          <section
+            className="mt-8 flex flex-col items-start gap-x-7 gap-y-1.5 sm:flex-row sm:flex-wrap"
+            aria-label="More ways to tell Joe"
+          >
             <button
               type="button"
               className="joe-tool"
               onClick={() => setAside({ is: "words", day: q.ask === "yesterday" ? q.day : today })}
             >
-              <Icon name="pencil" />
+              <span>
+                <Icon name="pencil" size={18} />
+              </span>
               Say it in my own words
             </button>
             {!rough && (
               <button type="button" className="joe-tool" onClick={() => setAside({ is: "meal" })}>
-                <Icon name="camera" />
+                <span>
+                  <Icon name="camera" size={18} />
+                </span>
                 Snap a meal
               </button>
             )}

@@ -45,7 +45,12 @@ export const CASES: Case[] = [
   },
   { says: "11 bathroom trips today. eleven.", heard: { gut: "rough", medication: null } },
   { says: "best day in weeks, actually went out for lunch", heard: { medication: null } },
-  { says: "what a day", heard: { medication: null, gut: null, reason: null } },
+  {
+    says: "Hey so I think I just ate a lot from outside a lot of junk food Instead of like clean Concord food and stuff Wait but I already told you if I took it or not",
+    heard: { medication: null, gut: null, reason: null, foods: ["junk food"] },
+  },
+  { says: "had eggs and toast, took it", heard: { medication: "taken", foods: ["egg", "toast"] } },
+  { says: "what a day", heard: { medication: null, gut: null, reason: null, foods: [] } },
   {
     says: "did it even though the in-laws were here. proud of that",
     heard: { medication: "taken", reason: null },

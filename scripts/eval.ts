@@ -30,9 +30,11 @@ for (const c of CASES) {
   for (const r of runs) {
     times.push(r.latencyMs);
     total += 1;
-    const wrong = Object.entries(c.heard).filter(
-      ([key, want]) => r.answer?.[key as keyof Heard] !== want,
-    );
+    const wrong = Object.entries(c.heard).filter(([key, want]) => {
+      const got = r.answer?.[key as keyof Heard];
+      if (!Array.isArray(want) || !Array.isArray(got)) return got !== want;
+      return got.length !== want.length || !want.every((w) => got.some((g) => g.includes(w)));
+    });
     if (r.answer && wrong.length === 0) right += 1;
     else console.log(`wrong  "${c.says}"  ${r.result} ${JSON.stringify(r.answer)}`);
   }

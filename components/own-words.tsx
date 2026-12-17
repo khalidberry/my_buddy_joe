@@ -4,7 +4,7 @@ import { listen } from "@/ai/actions";
 import type { Heard } from "@/ai/jobs";
 import { clinical } from "@/engine/clinical";
 import { flagsMentioned, mentionsStopping } from "@/engine/red-flags";
-import type { Flag } from "@/engine/types";
+import type { Day, Flag } from "@/engine/types";
 import { AskSomeone } from "./ask-someone";
 import { Icon } from "./icons";
 import { useVoice } from "./use-voice";
@@ -38,12 +38,15 @@ type Stage =
 export function OwnWords({
   title,
   daily,
+  known,
   onFlags,
   onHeard,
   onClose,
 }: {
   title: string;
   daily: boolean;
+  /** What this day already says, so Joe never asks for it twice. */
+  known: Pick<Day, "medication" | "gut">;
   onFlags: (flags: Flag[]) => void;
   onHeard: (heard: Heard, askedAboutFlags: boolean) => void;
   onClose: () => void;
@@ -76,9 +79,14 @@ export function OwnWords({
     if (mentionsStopping(latest.current, clinical)) setStage({ at: "stopping" });
     else sayBack();
   };
-  const tooVague = daily
-    ? "I read that, but I can't tell how your gut was or whether you took it. Add either one, like “took it, gut was rough”."
-    : "I read that, but I can't tell how your gut was. Add that bit, like “gut was rough”.";
+  const missing = [
+    !known.gut && "how your gut was",
+    daily && !known.medication && "whether you took it",
+  ].filter(Boolean);
+  const tooVague =
+    missing.length > 0
+      ? `I read that, but I still can't tell ${missing.join(" or ")}. Want to add that?`
+      : "I read that, but there's nothing new in it for the sheet. You've already told me the main things.";
   const sayBack = async () => {
     setStage({ at: "reading" });
     const sorted = await sorting.current;
@@ -86,8 +94,10 @@ export function OwnWords({
       gut: sorted.gut,
       medication: daily ? sorted.medication : null,
       reason: daily ? sorted.reason : null,
+      foods: sorted.foods,
     };
-    if (heard?.medication || heard?.gut) setStage({ at: "check", heard });
+    if (heard && (heard.medication || heard.gut || heard.foods.length > 0))
+      setStage({ at: "check", heard });
     else setStage({ at: "writing", trouble: sorted ? tooVague : OUT_OF_REACH });
   };
 
@@ -129,7 +139,7 @@ export function OwnWords({
   }
 
   if (stage.at === "check") {
-    const { medication, gut, reason } = stage.heard;
+    const { medication, gut, reason, foods } = stage.heard;
     return (
       <div className="grid gap-5">
         <p className="joe-say">Here's what I heard. Is that right?</p>
@@ -137,6 +147,7 @@ export function OwnWords({
           {medication && <li>{HEARD[medication]}</li>}
           {reason && <li>{clinical.missedDays.reasons[reason].label}</li>}
           {gut && <li>{HEARD[gut]}</li>}
+          {foods.length > 0 && <li>You had {foods.join(", ")}</li>}
         </ul>
         <div className="flex flex-wrap gap-3">
           <button type="button" className="joe-press" onClick={() => onHeard(stage.heard, asked)}>

@@ -32,7 +32,7 @@ Timebox started 2026-12-17 11:30 EST, 2 hours. Planning, a draft CLAUDE.md, the 
 - **No clinician has reviewed the health rules.** The thresholds in `clinical/` are placeholders, and the app says so.
 - Joe can't read infusions or injections yet. He says so, and keeps the gut record.
 - Deleting your record leaves your sign-in, plus a log of when AI was used. The log holds no content, and it stays so nobody can reset the daily limit.
-- Voice uses the browser's own speech recognition, so the button only appears where that exists. It has been tested with a stand-in for the microphone, not across real phones.
+- Voice uses the browser's own speech recognition, so the button only appears where that exists. It has been used on one real iPhone, not across other phones and browsers.
 - No reminders, so he can't reach you until you open him.
 - No clinician login. Approval happens through files in this repo.
 - Clerk runs in development mode, which is limited to 100 users.
@@ -55,7 +55,7 @@ Next.js, TypeScript, Clerk, Supabase Postgres with row-level security, React Que
 
 Safety rules run first, in code. The AI can only pick from the same choices a person could tap. Code then checks the answer, the person confirms it, and if anything fails or takes over 6 seconds, the taps or a written version take over. Joe logs the result, time and tokens, never what you said. He doesn't send your name or your medication's nickname, though anything you type in your own message is sent as you wrote it.
 
-`bun run eval` sends 19 made-up messages 3 times each. On 2026-12-17, the last two full runs sorted 112 of 114 correctly, usually in under a second. The safety rules, which are code, handled all 23 test messages as expected. I wrote both the prompt and the messages, so treat this as a check against getting worse, not as proof it works for everyone.
+`bun run eval` sends 21 messages 3 times each. On 2026-12-17, the last two full runs sorted 126 of 126 correctly, usually in about a second. The safety rules, which are code, handled all 25 test messages as expected. I wrote the prompt and nearly all of the messages, so treat this as a check against getting worse, not as proof it works for everyone.
 
 ## Run it
 
