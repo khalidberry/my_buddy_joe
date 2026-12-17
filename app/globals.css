@@ -24,6 +24,7 @@
   --say: #fff3dc;
   --quiet: #c9c2dd;
   --line: #6d6793;
+  --grout: #353360;
   --press: #f6c667;
   --press-ink: #2a1f2d;
 }
@@ -35,6 +36,7 @@
   --say: #35202a;
   --quiet: #5f3a35;
   --line: #a8694e;
+  --grout: #eaa877;
   --press: #2b2a4c;
   --press-ink: #fff3dc;
 }
@@ -46,6 +48,7 @@
   --say: #f1e8da;
   --quiet: #b9c3cc;
   --line: #5f6e7c;
+  --grout: #384552;
   --press: #d9b98a;
   --press-ink: #2a1f2d;
 }
@@ -67,5 +70,106 @@ body {
   ::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  .joe-press {
+    display: inline-block;
+    background: var(--press);
+    color: var(--press-ink);
+    font-family: var(--font-bricolage);
+    font-weight: 600;
+    font-size: 1.25rem;
+    padding: 0.7rem 1.4rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .joe-press:hover {
+    transform: translateY(-2px);
+  }
+  .joe-press:active {
+    transform: translateY(1px);
+  }
+  .joe-ink {
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-bricolage);
+    font-weight: 600;
+    padding: 0.6rem 1.2rem;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .joe-link {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+    padding: 0.6rem 0.2rem;
+  }
+  .joe-sheet {
+    background: var(--color-paper);
+    padding: 1.5rem 1.5rem 1.6rem;
+    border-bottom: 3px dashed #d3bd98;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .joe-unroll {
+    display: grid;
+    grid-template-rows: 1fr;
+    animation: unroll 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .joe-sheet-old {
+    padding-block: 1rem;
+    font-size: 1rem;
+    color: #5d4c50;
+  }
+  .joe-tiles {
+    background-image:
+      linear-gradient(var(--grout) 2px, transparent 2px),
+      linear-gradient(90deg, var(--grout) 2px, transparent 2px);
+    background-size: 76px 76px;
+    background-position: center 18px;
+  }
+  .joe-stamp {
+    margin-top: 0.6rem;
+    font-weight: 700;
+    color: #75655a;
+    cursor: pointer;
+  }
+  .joe-stamp[data-yes="true"] {
+    color: var(--color-taken);
+    border: 2.5px solid currentColor;
+    padding: 0.1rem 0.6rem;
+    transform: rotate(-3deg);
+  }
+  .joe-rise {
+    animation: rise 320ms ease-out;
+  }
+  .joe-blink {
+    animation: blink 5s infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+@keyframes unroll {
+  from {
+    grid-template-rows: 0fr;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.1);
   }
 }

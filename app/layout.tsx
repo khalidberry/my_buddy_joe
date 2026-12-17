@@ -14,8 +14,21 @@ export const viewport: Viewport = { themeColor: "#2b2a4c" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${atkinson.variable}`}>
+    <html
+      lang="en"
+      className={`${bricolage.variable} ${atkinson.variable}`}
+      data-light="evening"
+      suppressHydrationWarning
+    >
       <body>
+        {/* Sets the room's light from the person's own clock before anything is drawn. */}
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string, no user input
+          dangerouslySetInnerHTML={{
+            __html:
+              "var h=new Date().getHours();document.documentElement.dataset.light=h>=5&&h<17?'morning':'evening'",
+          }}
+        />
         <ClerkProvider
           appearance={{
             variables: {
