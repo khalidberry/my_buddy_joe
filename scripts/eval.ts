@@ -50,7 +50,7 @@ const people = [
 ] as const;
 let usable = 0;
 for (const days of people) {
-  const r = await ask(reflect("brush your teeth", [...days]));
+  const r = await ask(reflect([...days]));
   times.push(r.latencyMs);
   if (r.answer) usable += 1;
   console.log(`  ${r.result}: ${r.answer?.text ?? "(Joe's written version is used)"}`);

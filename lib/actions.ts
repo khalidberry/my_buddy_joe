@@ -94,7 +94,7 @@ export async function meet(input: Meeting): Promise<void> {
     gut,
     reason,
   }));
-  const said = isDaily(m.kind) && told.length > 0 ? await run(reflect(m.habit, told)) : null;
+  const said = isDaily(m.kind) && told.length > 0 ? await run(reflect(told)) : null;
   if (said) {
     const reflection = withNickname(said.text, m.nickname || null);
     await c.from("people").update({ reflection }).eq("user_id", userId);

@@ -53,9 +53,9 @@ Up to 6 items, each 1 to 4 plain lowercase words, like "scrambled eggs". Name on
 const Reflection = z.object({ text: z.string() });
 const MED = "[MED]";
 
-/** Two or three sentences that show Joe was listening. No name or nickname is sent. */
+/** Two or three sentences that show Joe was listening. Only counts and the
+ * reason are sent: given their habit too, the model made up a scene around it. */
 export const reflect = (
-  habit: string,
   days: Pick<Day, "medication" | "gut" | "reason">[],
 ): Job<z.infer<typeof Reflection>> => {
   const count = (test: (d: (typeof days)[number]) => boolean) => days.filter(test).length;
@@ -66,7 +66,6 @@ export const reflect = (
     not_sure: count((d) => d.medication === "unsure"),
     rough_gut_days: count((d) => d.gut === "rough"),
     why_missed: days.find((d) => d.reason)?.reason ?? null,
-    does_every_day: habit,
   };
   const allowed = new Set(Object.values(facts).filter((v) => typeof v === "number"));
   return {
@@ -85,7 +84,7 @@ Good, for someone who missed a day because it felt pointless:
 Don't copy these. Write one that fits the facts.
 
 Rules:
-- Use only the facts given. Never invent feelings, history or details.
+- Use only the facts given. Never invent feelings, history, objects or scenes.
 - If you use a number, it must be one of the facts.
 - Call the medication ${MED}, exactly like that, with no "the" or "your" before it. Never name its type.
 - No advice, no predictions, nothing about whether it works, no medical words.
