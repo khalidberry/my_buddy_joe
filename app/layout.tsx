@@ -21,12 +21,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body>
-        {/* Sets the room's light from the person's own clock before anything is drawn. */}
+        {/* Sets the room's light from the person's own clock, and remembers their time zone, before anything is drawn. */}
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string, no user input
           dangerouslySetInnerHTML={{
             __html:
-              "var h=new Date().getHours();document.documentElement.dataset.light=h>=5&&h<17?'morning':'evening'",
+              "var h=new Date().getHours();document.documentElement.dataset.light=h>=5&&h<17?'morning':'evening';document.cookie='tz='+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)+';path=/;max-age=31536000;samesite=lax'",
           }}
         />
         <ClerkProvider

@@ -53,9 +53,12 @@
   --press-ink: #2a1f2d;
 }
 
-body {
-  background: var(--wall);
+[data-light] {
+  background-color: var(--wall);
   color: var(--say);
+  transition: background-color 600ms ease-out;
+}
+body {
   font-family: var(--font-atkinson), sans-serif;
   font-size: 1.125rem;
   line-height: 1.5;
@@ -100,6 +103,60 @@ body {
     padding: 0.6rem 1.2rem;
     border-radius: 4px;
     cursor: pointer;
+  }
+  .joe-say {
+    font-family: var(--font-bricolage);
+    font-weight: 600;
+    font-size: clamp(1.75rem, 1.3rem + 2vw, 2.6rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .joe-choice {
+    border: 2px solid var(--line);
+    border-radius: 4px;
+    padding: 0.6rem 1.05rem;
+    font-size: 1.125rem;
+    cursor: pointer;
+    transition:
+      background-color 140ms ease-out,
+      color 140ms ease-out;
+  }
+  .joe-choice:hover {
+    border-color: var(--say);
+  }
+  .joe-choice[aria-pressed="true"] {
+    background: var(--color-paper);
+    border-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .joe-on-paper .joe-choice {
+    font-size: 1rem;
+    padding: 0.5rem 0.8rem;
+    border-color: #b9a58a;
+  }
+  .joe-on-paper .joe-choice:hover {
+    border-color: var(--color-ink);
+  }
+  .joe-on-paper .joe-choice[aria-pressed="true"] {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .joe-choice:disabled {
+    cursor: progress;
+  }
+  .joe-write {
+    width: 100%;
+    max-width: 30rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    font-size: 1.25rem;
+    caret-color: var(--color-blanket);
+  }
+  .joe-write::placeholder {
+    color: #7a6a62;
   }
   .joe-link {
     text-decoration: underline;

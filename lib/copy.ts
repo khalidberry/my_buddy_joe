@@ -1,3 +1,5 @@
+import type { Kind, Step } from "@/engine/types";
+
 /** Joe's everyday lines. Anything that touches care lives in clinical/wording.yaml instead. */
 
 export const MOMENTS = [
@@ -15,4 +17,62 @@ export function openingReply(count: number): string {
     "Three. Oh, you're one of us.",
     "All four. Somebody get this person a spare roll. Oh, wait.",
   ][Math.min(Math.max(count, 0), 4)];
+}
+
+export const KIND_CHOICES: { kind: Kind; label: string; reply: string }[] = [
+  { kind: "pill", label: "Pill", reply: "Pill. The classic." },
+  {
+    kind: "suppository",
+    label: "Suppository",
+    reply: "Suppository. Glamorous. I've seen worse angles, trust me.",
+  },
+  { kind: "enema", label: "Enema", reply: "Enema. You deserve a medal and a decent podcast." },
+  {
+    kind: "injection",
+    label: "Injection",
+    reply: "Injection. Braver than me. I'm scared of water.",
+  },
+  { kind: "infusion", label: "Infusion", reply: "Infusion. A chair, a drip and daytime TV." },
+];
+
+export const HABITS = [
+  "brush your teeth",
+  "plug in your phone",
+  "make your coffee",
+  "feed the pet",
+  "take off your glasses",
+] as const;
+
+export const STEP_WORDS: Record<Step, { label: string; ask: string; yes: string; no: string }> = {
+  walk: {
+    label: "A short walk",
+    ask: "Did you get a walk in?",
+    yes: "Good. Fresh air and everything.",
+    no: "Fine. The pavement will be there tomorrow.",
+  },
+  meal: {
+    label: "One meal at a regular time",
+    ask: "Did you eat at your usual time?",
+    yes: "Look at you, with a schedule.",
+    no: "Fine. Tomorrow has meals too.",
+  },
+  bedtime: {
+    label: "A regular bedtime",
+    ask: "Did you get to bed on time last night?",
+    yes: "Sensible. Slightly boring. I'm proud.",
+    no: "Fine. The bed isn't offended.",
+  },
+};
+
+/** Joe's reply after the last three days. No jokes if they were mostly rough. */
+export function recallReply(days: { medication?: string | null; gut?: string | null }[]): string {
+  const rough = days.filter((d) => d.gut === "rough").length;
+  const missed = days.filter((d) => d.medication === "missed").length;
+  const unsure = days.filter((d) => d.medication === "unsure").length;
+  const taken = days.filter((d) => d.medication === "taken").length;
+  if (rough >= 2) return "That sounds like a hard few days. Thank you for telling me.";
+  if (missed > 0) return "Thanks for being straight with me. Most people round up.";
+  if (unsure > 0) return "“Not sure” is a real answer. Better than a confident guess.";
+  if (taken === 3) return "Three for three. Show-off.";
+  return "Got it. That's a start.";
 }
