@@ -212,11 +212,14 @@ export function Roll({ initial, serverToday }: { initial: Record; serverToday: L
               className="cursor-pointer justify-self-start underline underline-offset-4"
               onClick={() => setLeaving("sure")}
             >
-              Delete everything Joe knows
+              Delete everything I've told Joe
             </button>
           ) : (
             <div className="bg-paper p-4 text-ink">
-              <p>This deletes your whole record. It can't be undone.</p>
+              <p>
+                This deletes your answers, days and plans for good. What stays is your sign-in, and
+                a log of when Joe used AI, with none of your words in it.
+              </p>
               <div className="mt-3 flex flex-wrap gap-4">
                 <button
                   type="button"

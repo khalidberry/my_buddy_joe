@@ -24,12 +24,13 @@ Timebox started 2026-12-17 11:30 EST, 2 hours. Planning, a draft CLAUDE.md, the 
 - A 14-day reading that says "too soon", "early hint" or "pattern", and always shows its counts.
 - A care-team card for blood, fever, severe pain or three rough days in a row. Code decides this, never AI.
 - Your own words or a meal photo, sorted by AI and confirmed by you before anything is saved.
-- A summary to copy for your GI team, and a button that deletes your whole record.
+- A summary to copy for your GI team, and a button that deletes everything you've told Joe.
 
 ## What's incomplete
 
 - **No clinician has reviewed the health rules.** The thresholds in `clinical/` are placeholders, and the app says so.
 - Joe can't read infusions or injections yet. He says so, and keeps the gut record.
+- Deleting your record leaves your sign-in, plus a log of when AI was used. The log holds no content, and it stays so nobody can reset the daily limit.
 - No reminders, so he can't reach you until you open him.
 - No clinician login. Approval happens through files in this repo.
 - Clerk runs in development mode, which is limited to 100 users.
