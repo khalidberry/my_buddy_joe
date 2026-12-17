@@ -3,21 +3,36 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { clinical } from "@/engine/clinical";
 import { read } from "@/engine/reading";
+import { type Pretend, pretendAhead, rollDates } from "@/engine/sheets";
 import { summary } from "@/engine/summary";
 import { blankDay, type Day, isDaily, REASONS } from "@/engine/types";
-import { forgetMe } from "@/lib/actions";
-import { type LocalDate, lastDays, weekday } from "@/lib/dates";
+import { type DayPatch, forgetMe } from "@/lib/actions";
+import { type LocalDate, weekday } from "@/lib/dates";
 import type { Record } from "@/lib/record";
 import { AskSomeone } from "./ask-someone";
 import { GUT_CHOICES, MEDICATION_CHOICES } from "./choice";
+import { Icon } from "./icons";
 import { WallRoll } from "./joe/wall-roll";
 import { TopBar } from "./top-bar";
-import { useRecord, useToday } from "./use-record";
+import { changeDay, useRecord, useToday } from "./use-record";
+
+const STORIES: { value: Pretend; label: string }[] = [
+  { value: "rough", label: "I take it every day, still rough" },
+  { value: "calm", label: "I take it every day, calmer gut" },
+  { value: "weekends", label: "I miss the weekends" },
+];
 
 const MED_WORDS = { taken: "Took it", missed: "Missed it", unsure: "Not sure" } as const;
 
 /** Shape carries the meaning, so it reads without colour. */
-function Mark({ day, size = 18 }: { day: Day; size?: number }) {
+function Mark({ day, size = 18, toCome }: { day: Day; size?: number; toCome?: boolean }) {
+  if (toCome) {
+    return (
+      <svg viewBox="0 0 20 28" width={size} height={size * 1.4} aria-hidden="true">
+        <circle cx="10" cy="9" r="2.2" fill="#d3bd98" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 20 28" width={size} height={size * 1.4} aria-hidden="true">
       {day.medication === "taken" && <circle cx="10" cy="9" r="7" fill="#2f7d6b" />}
@@ -58,10 +73,17 @@ export function Roll({ initial, serverToday }: { initial: Record; serverToday: L
   const [leaving, setLeaving] = useState<"no" | "sure" | "busy" | "failed">("no");
   const { person, days } = record;
   const daily = isDaily(person.kind);
-  const reading = read(days, today, person.kind, clinical);
-  const sheets = lastDays(today, clinical.reading.window_days).map(
+  // Pretend days live only here. They are never sent or saved.
+  const [pretend, setPretend] = useState<Day[] | null>(null);
+  const real = rollDates(today, person.joined, clinical.reading.window_days).map(
     (day) => days.find((d) => d.day === day) ?? blankDay(day),
   );
+  const sheets = pretend ?? real;
+  const lastDay = sheets[sheets.length - 1].day;
+  const toCome = real.filter((d) => d.day > today).length;
+  const reading = read(pretend ?? days, pretend ? lastDay : today, person.kind, clinical);
+  const edit = (patch: DayPatch) =>
+    pretend ? setPretend(changeDay(pretend, patch)) : logDay(patch);
   const c = reading.counts;
   const smile = {
     steady_calm: 1,
@@ -84,6 +106,23 @@ export function Roll({ initial, serverToday }: { initial: Record; serverToday: L
 
   return (
     <div className="joe-tiles min-h-dvh overflow-hidden pb-16">
+      {pretend && (
+        <div className="sticky top-0 z-30 bg-lamp px-6 py-3 text-ink">
+          <div className="mx-auto flex max-w-lg flex-wrap items-center justify-between gap-x-4">
+            <p className="font-bold">Just pretending. None of this is saved.</p>
+            <button
+              type="button"
+              className="joe-link"
+              onClick={() => {
+                setPretend(null);
+                setOpen(null);
+              }}
+            >
+              Back to my real roll
+            </button>
+          </div>
+        </div>
+      )}
       <TopBar here="answer" />
       <main className="mx-auto w-full max-w-lg px-4 pt-6">
         <WallRoll smile={smile[reading.finding]} />
@@ -108,7 +147,7 @@ export function Roll({ initial, serverToday }: { initial: Record; serverToday: L
             )}
             <div className="mt-5 flex justify-between gap-0.5">
               {sheets.map((d) => (
-                <Mark key={d.day} day={d} />
+                <Mark key={d.day} day={d} toCome={!pretend && d.day > today} />
               ))}
             </div>
             <p className="mt-3 text-base">
@@ -118,17 +157,54 @@ export function Roll({ initial, serverToday }: { initial: Record; serverToday: L
             </p>
           </section>
 
-          {reading.ask && (
+          {reading.ask && !pretend && (
             <section className="joe-sheet !p-0">
               <AskSomeone who="your GI team" text={reading.ask} />
             </section>
           )}
+          {reading.ask && pretend && (
+            <section className="joe-sheet">
+              <p className="font-bold">You'd have this ready for your GI team:</p>
+              <p className="mt-1 text-lg">{reading.ask}</p>
+            </section>
+          )}
+
+          {daily && toCome > 0 && (
+            <section className="joe-sheet joe-on-paper">
+              <h2 className="font-joe text-2xl font-semibold">
+                {pretend ? "Try another two weeks" : "Want to peek ahead?"}
+              </h2>
+              <p className="mt-1 mb-4 text-base">
+                {pretend
+                  ? "Or change any day below and watch my answer move."
+                  : "See what I'd say after two weeks. It's pretend, so it won't touch your record."}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {STORIES.map((story) => (
+                  <button
+                    key={story.value}
+                    type="button"
+                    className="joe-choice text-left"
+                    onClick={() => {
+                      setPretend(pretendAhead(real, today, story.value));
+                      setOpen(null);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                  >
+                    {story.label}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           <h2 className="joe-sheet !border-b-0 !pb-2 font-joe text-2xl font-semibold">
-            Your last two weeks
+            {toCome > 0 ? "Your two weeks" : "Your last two weeks"}
           </h2>
           <p className="bg-paper px-6 pb-4 text-base">
-            Tap a sheet to fill it in or change it. A bad one never starts the roll over.
+            {toCome > 0
+              ? `It starts with the days you told me about. ${toCome} still to come.`
+              : "A bad one never starts the roll over."}
           </p>
           {failed && (
             <p className="bg-paper px-6 pb-4 font-bold">
@@ -136,71 +212,95 @@ export function Roll({ initial, serverToday }: { initial: Record; serverToday: L
             </p>
           )}
           <ol>
-            {[...sheets].reverse().map((d) => (
-              <li key={d.day} className="border-b-3 border-dashed border-[#d3bd98] bg-paper">
-                <button
-                  type="button"
-                  className="flex min-h-14 w-full cursor-pointer items-center gap-4 px-6 py-2.5 text-left hover:bg-[#f8ecd6]"
-                  aria-expanded={open === d.day}
-                  onClick={() => setOpen(open === d.day ? null : d.day)}
+            {sheets.map((d) =>
+              !pretend && d.day > today ? (
+                <li
+                  key={d.day}
+                  className="flex items-center gap-3 border-b-3 border-dashed border-[#d3bd98] bg-paper px-5 py-1.5 text-base text-[#75655a]"
                 >
-                  <Mark day={d} size={20} />
-                  <span className="grow">
-                    <span className="block font-bold">
-                      {d.day === today ? "Today" : weekday(d.day)}{" "}
-                      <span className="font-normal text-[#75655a]">{Number(d.day.slice(8))}</span>
+                  <Mark day={d} size={20} toCome />
+                  {weekday(d.day)} {Number(d.day.slice(8))}
+                </li>
+              ) : (
+                <li key={d.day} className="border-b-3 border-dashed border-[#d3bd98] bg-paper">
+                  <button
+                    type="button"
+                    className="flex min-h-14 w-full cursor-pointer items-center gap-3 px-5 py-2.5 text-left hover:bg-[#f8ecd6]"
+                    aria-expanded={open === d.day}
+                    onClick={() => setOpen(open === d.day ? null : d.day)}
+                  >
+                    <Mark day={d} size={20} />
+                    <span className="grow">
+                      <span className="block font-bold">
+                        {d.day === today ? "Today" : weekday(d.day)}{" "}
+                        <span className="font-normal text-[#75655a]">{Number(d.day.slice(8))}</span>
+                      </span>
+                      <span className="block text-base text-[#5d4c50]">
+                        {[
+                          d.medication && MED_WORDS[d.medication],
+                          d.gut && `${d.gut} gut`,
+                          ...d.flags.map((f) => clinical.redFlags.flags[f].label.toLowerCase()),
+                          d.meals.length > 0 && d.meals.join(", "),
+                        ]
+                          .filter(Boolean)
+                          .join(", ") || "Nothing yet"}
+                      </span>
                     </span>
-                    <span className="block text-base text-[#5d4c50]">
-                      {[
-                        d.medication && MED_WORDS[d.medication],
-                        d.gut && `${d.gut} gut`,
-                        ...d.flags.map((f) => clinical.redFlags.flags[f].label.toLowerCase()),
-                        d.meals.length > 0 && d.meals.join(", "),
-                      ]
-                        .filter(Boolean)
-                        .join(", ") || "Blank"}
+                    <span className="flex shrink-0 items-center gap-1.5 text-base font-bold underline underline-offset-4">
+                      <Icon name="pencil" size={17} />
+                      {open === d.day ? "Done" : d.medication || d.gut ? "Change" : "Fill in"}
                     </span>
-                  </span>
-                </button>
-                {open === d.day && (
-                  <div className="joe-unroll">
-                    <div className="joe-on-paper grid min-h-0 gap-3 overflow-hidden px-6 pb-5">
-                      {daily && (
+                  </button>
+                  {open === d.day && (
+                    <div className="joe-unroll">
+                      <div className="joe-on-paper grid min-h-0 gap-3 overflow-hidden px-6 pb-5">
+                        {daily && (
+                          <Row
+                            label="Medication"
+                            options={MEDICATION_CHOICES}
+                            value={d.medication}
+                            onChoose={(medication) => edit({ day: d.day, medication })}
+                          />
+                        )}
+                        {d.medication === "missed" && (
+                          <Row
+                            label="What was going on"
+                            options={REASONS.map((r) => ({
+                              value: r,
+                              label: clinical.missedDays.reasons[r].label,
+                            }))}
+                            value={d.reason}
+                            onChoose={(reason) => edit({ day: d.day, reason })}
+                          />
+                        )}
                         <Row
-                          label="Medication"
-                          options={MEDICATION_CHOICES}
-                          value={d.medication}
-                          onChoose={(medication) => logDay({ day: d.day, medication })}
+                          label="Gut"
+                          options={GUT_CHOICES}
+                          value={d.gut}
+                          onChoose={(gut) => edit({ day: d.day, gut })}
                         />
-                      )}
-                      {d.medication === "missed" && (
-                        <Row
-                          label="What was going on"
-                          options={REASONS.map((r) => ({
-                            value: r,
-                            label: clinical.missedDays.reasons[r].label,
-                          }))}
-                          value={d.reason}
-                          onChoose={(reason) => logDay({ day: d.day, reason })}
-                        />
-                      )}
-                      <Row
-                        label="Gut"
-                        options={GUT_CHOICES}
-                        value={d.gut}
-                        onChoose={(gut) => logDay({ day: d.day, gut })}
-                      />
+                      </div>
                     </div>
-                  </div>
-                )}
-              </li>
-            ))}
+                  )}
+                </li>
+              ),
+            )}
           </ol>
 
-          <section className="joe-sheet">
-            <h2 className="font-joe text-2xl font-semibold">For your next appointment</h2>
-            <Copy text={summary(sheets, reading, person.kind, today, clinical)} />
-          </section>
+          {!pretend && (
+            <section className="joe-sheet">
+              <h2 className="font-joe text-2xl font-semibold">For your next appointment</h2>
+              <Copy
+                text={summary(
+                  real.filter((d) => d.day <= today),
+                  reading,
+                  person.kind,
+                  today,
+                  clinical,
+                )}
+              />
+            </section>
+          )}
         </div>
 
         <div className="mx-[9.5%] mt-6 grid gap-4 text-base text-[var(--quiet)]">

@@ -37,7 +37,7 @@ export function useRecord(initial: Record) {
   const day = useMutation({
     mutationFn: saveDay,
     retry: 1,
-    onMutate: (patch: DayPatch) => show((r) => ({ ...r, days: change(r.days, patch) })),
+    onMutate: (patch: DayPatch) => show((r) => ({ ...r, days: changeDay(r.days, patch) })),
     onError: (_, patch) => {
       setFailed(true);
       const { flags } = patch;
@@ -61,14 +61,14 @@ export function useRecord(initial: Record) {
   });
 
   const days = Object.entries(unsavedFlags).reduce(
-    (all, [d, flags]) => change(all, { day: d, flags }),
+    (all, [d, flags]) => changeDay(all, { day: d, flags }),
     data.days,
   );
   return { record: { ...data, days }, logDay: day.mutate, choose: plan.mutate, failed };
 }
 
 /** The same rules the server applies when it saves a day. */
-function change(days: Day[], patch: DayPatch): Day[] {
+export function changeDay(days: Day[], patch: DayPatch): Day[] {
   const next = { ...(days.find((d) => d.day === patch.day) ?? blankDay(patch.day)), ...patch };
   if (next.medication !== "missed") next.reason = null;
   if (patch.medication !== undefined || patch.gut !== undefined) {

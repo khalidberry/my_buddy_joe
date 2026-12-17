@@ -8,6 +8,7 @@ import { nextQuestion } from "./next-question";
 import { read } from "./reading";
 import { careAlert, careKey, flagsMentioned, mentionsStopping } from "./red-flags";
 import { cueText, helpFor } from "./repair";
+import { pretendAhead, rollDates } from "./sheets";
 import { blankDay, type Day, type Gut, type Kind, type Medication } from "./types";
 
 const SUNDAY = "2026-12-20";
@@ -136,6 +137,35 @@ describe("red flags", () => {
     expect(flagsMentioned("I can’t stand up it hurts", clinical)).toEqual(["severe_pain"]);
     expect(flagsMentioned("rough gut, took it at bedtime", clinical)).toEqual([]);
     expect(mentionsStopping("thinking I'll just stop taking it", clinical)).toBe(true);
+  });
+});
+
+describe("the roll", () => {
+  test("it starts with the remembered days and looks forward", () => {
+    const dates = rollDates("2026-12-17", "2026-12-17", 14);
+    expect([dates[0], dates[3], dates[13]]).toEqual(["2026-12-14", "2026-12-17", "2026-12-27"]);
+  });
+  test("it stays put until it's used up, then moves with today", () => {
+    expect(rollDates("2026-12-27", "2026-12-17", 14)[0]).toBe("2026-12-14");
+    expect(rollDates("2026-12-28", "2026-12-17", 14)[0]).toBe("2026-12-15");
+    expect(rollDates("2027-03-01", "2026-12-17", 14)[13]).toBe("2027-03-01");
+  });
+  test("peeking ahead never changes a real day, and reaches a different answer each time", () => {
+    const real = rollDates("2026-12-17", "2026-12-17", 14).map((day) => ({
+      ...blankDay(day),
+      ...(day <= "2026-12-17" && { medication: "taken" as const, gut: "okay" as const }),
+    }));
+    const found = (["rough", "calm", "weekends"] as const).map((story) => {
+      const days = pretendAhead(real, "2026-12-17", story);
+      expect(days.slice(0, 4)).toEqual(real.slice(0, 4));
+      const result = read(days, "2026-12-27", "pill", clinical);
+      return [result.finding, result.weekend !== null];
+    });
+    expect(found).toEqual([
+      ["steady_rough", false],
+      ["steady_calm", false],
+      ["routine_first", true],
+    ]);
   });
 });
 

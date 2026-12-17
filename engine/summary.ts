@@ -14,8 +14,8 @@ export function summary(
   rules: ClinicalRules,
 ): string {
   const c = reading.counts;
-  const window = rules.reading.window_days;
-  const lines = [`My last ${window} days, up to ${today}`];
+  const window = days.length;
+  const lines = [`My record, ${days[0]?.day ?? today} to ${today} (${times(window)})`];
 
   if (isDaily(kind)) {
     lines.push(
